@@ -57,6 +57,7 @@
     subjSelfScore: safeJson(STORAGE_KEYS.SUBJ_SCORE, {}),
     mockFilter: 'ALL',
     mockAnswers: safeJson(STORAGE_KEYS.MOCK_ANS, {}),
+    csFilter: 'ALL',
     searchFocusIdx: -1
   };
 
@@ -527,20 +528,46 @@
   }
 
   function renderCheatSheets() {
+    const sheets = state.csFilter === 'ALL' ? D.cheatSheets : D.cheatSheets.filter((cs) => cs.unit === state.csFilter);
     return `
       <header class="page-header">
-        <h1 class="page-title">Unit-Wise Cheat Sheets (Units 3, 4 &amp; 5)</h1>
-        <p class="page-lead">High-density one-page summaries of every formula, timer, protocol, and architecture.</p>
+        <h1 class="page-title">Unit-Wise Exam Cheat Sheets (Units 3, 4 &amp; 5)</h1>
+        <p class="page-lead">Structured one-page war-sheets: key formulas &amp; numbers, rapid-fire definitions, architecture flows, and common exam traps.</p>
+        <div class="mode-toolbar">
+          ${['ALL', 'Unit 3', 'Unit 4', 'Unit 5']
+            .map((u) => `<button class="pill-toggle ${state.csFilter === u ? 'active' : ''}" data-cs-unit="${u}">${u === 'ALL' ? 'All Units' : u}</button>`)
+            .join('')}
+          <button class="btn btn-primary" id="printCheatBtn">Print / Save PDF</button>
+        </div>
       </header>
-      ${D.cheatSheets
+      ${sheets
         .map(
           (cs) => `
-        <section class="overview-panel" style="margin-bottom:1.5rem;">
-          <div style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--accent);margin-bottom:0.25rem;">${cs.unit}</div>
-          <h2 style="font-family:var(--font-display);margin:0.2rem 0 0.75rem;">${cs.subtitle}</h2>
-          <ul style="padding-left:1.25rem;margin:0;display:flex;flex-direction:column;gap:0.5rem;">
-            ${cs.items.map((it) => `<li>${it}</li>`).join('')}
-          </ul>
+        <section class="cheat-sheet">
+          <div class="cs-header">
+            <span class="tag source">${cs.unit}</span>
+            <h2 class="cs-title">${cs.subtitle}</h2>
+          </div>
+          <div class="cs-zone">
+            <h3 class="cs-zone-title">Key Formulas &amp; Numbers</h3>
+            <div class="cs-formula-grid">
+              ${cs.formulas.map((f) => `<div class="cs-formula-card"><div class="cs-f-label">${f.k}</div><div class="cs-f-val">${f.v}</div></div>`).join('')}
+            </div>
+          </div>
+          <div class="cs-zone">
+            <h3 class="cs-zone-title">Must-Know Terms &amp; Protocols</h3>
+            <div class="cs-acronym-grid">
+              ${cs.acronyms.map((a) => `<div class="cs-acro-item"><strong>${a.term}:</strong> <span>${a.def}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="cs-zone">
+            <h3 class="cs-zone-title">Architecture &amp; Execution Flows</h3>
+            <ul class="cs-list">${cs.flows.map((fl) => `<li>${fl}</li>`).join('')}</ul>
+          </div>
+          <div class="cs-zone cs-traps">
+            <h3 class="cs-zone-title">High-Yield Exam Traps to Avoid</h3>
+            <ul class="cs-list">${cs.traps.map((tr) => `<li>${tr}</li>`).join('')}</ul>
+          </div>
         </section>
       `
         )
@@ -888,6 +915,10 @@
       }
       return;
     }
+
+    const csBtn = e.target.closest('[data-cs-unit]');
+    if (csBtn) { state.csFilter = csBtn.dataset.csUnit; renderMain(); return; }
+    if (e.target.closest('#printCheatBtn')) { window.print(); return; }
 
     const subjUnitBtn = e.target.closest('[data-subj-unit]');
     if (subjUnitBtn) { state.subjUnit = subjUnitBtn.dataset.subjUnit; renderMain(); return; }

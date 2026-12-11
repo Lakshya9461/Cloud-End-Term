@@ -462,40 +462,92 @@ window.CLOUD_DATA.flashcards = [
 
 window.CLOUD_DATA.cheatSheets = [
   {
-    unit: 'Unit 3 Cheat Sheet',
+    id: 'u3',
+    unit: 'Unit 3',
     subtitle: 'Cloud Architecture, Service Models & Deployment Models',
-    items: [
-      '<strong>Architecture:</strong> Front-End (Client UI + API Gateway) ↔ Back-End (Security, Management, Hypervisor, Virtual Compute/Storage, Runtime).',
-      '<strong>4-Layer Stack (PIPS):</strong> L1 Physical → L2 IaaS → L3 PaaS → L4 SaaS.',
-      '<strong>Protocols:</strong> HTTP/HTTPS (Web) · REST (JSON APIs) · gRPC (Fast microservices) · MQTT (IoT pub/sub) · WebSockets (2-way real-time).',
-      '<strong>Web Services:</strong> SOAP (XML + WS-Security) · WSDL (Describes) · UDDI (Discovers) · REST (Stateless HTTP + JSON).',
-      '<strong>Service Models:</strong> IaaS (User: OS–App) · PaaS (User: App+Data) · FaaS (User: Function+Data, Scale-to-Zero) · SaaS (User: Data+Access only).',
-      '<strong>Deployment:</strong> Public (multi-tenant) · Private (single-tenant) · Hybrid (cloud bursting) · Community (shared compliance, e.g., GovCloud) · Multi-Cloud (avoid lock-in, best-of-breed).'
+    formulas: [
+      { k: '4-Layer Stack (PIPS)', v: 'L1 Physical → L2 IaaS → L3 PaaS → L4 SaaS' },
+      { k: 'Serverless Cost', v: 'Cost ≈ Executions × Duration × Resource Allocation' },
+      { k: 'User Data Rule', v: 'Data & Access = ALWAYS User-managed (even in SaaS/FaaS)' },
+      { k: 'Auto-Scale Trigger', v: 'Black Friday: Spin up EC2 at 70% CPU → Scale down off-peak' }
+    ],
+    acronyms: [
+      { term: 'REST', def: 'Stateless Web APIs using HTTP verbs + JSON' },
+      { term: 'gRPC', def: 'High-speed microservice RPC communication' },
+      { term: 'MQTT', def: 'Lightweight pub/sub messaging for constrained IoT' },
+      { term: 'WebSockets', def: 'Full-duplex bidirectional TCP for real-time apps' },
+      { term: 'SOAP / WSDL / UDDI', def: 'XML enterprise messaging / Describes service / Discovery registry' },
+      { term: 'XaaS', def: 'DBaaS (RDS), DaaS (WorkSpaces), SECaaS (Cloudflare), AIaaS (Vertex AI)' }
+    ],
+    flows: [
+      '<strong>Request Path:</strong> Client UI → API Gateway (Routing, TLS, Auth) → Security (IAM) → Management / Hypervisor → Runtime / Virtual Compute &amp; Storage',
+      '<strong>Service Control Ladder:</strong> On-Prem (All 7) → IaaS (OS–App) → PaaS (App+Data) → FaaS (Function+Data, Scale-to-Zero) → SaaS (Data &amp; Access only)',
+      '<strong>Deployment Choice:</strong> Public (multi-tenant) · Private (single-tenant) · Hybrid (cloud bursting) · Community (GovCloud/HIPAA) · Multi-Cloud (2+ public CSPs)'
+    ],
+    traps: [
+      'Serverless ≠ "No servers" - servers exist, they are just provider-managed with Cold Start latency.',
+      'Hybrid Cloud (Private + Public) is NOT Multi-Cloud (2+ Public CSPs like AWS + GCP).',
+      'WSDL describes a SOAP service; UDDI discovers it. REST is an architectural style, not a protocol.'
     ]
   },
   {
-    unit: 'Unit 4 Cheat Sheet',
+    id: 'u4',
+    unit: 'Unit 4',
     subtitle: 'Virtualization & Cloud-Native Technologies',
-    items: [
-      '<strong>Popek–Goldberg (1974):</strong> <code>Sensitive ⊆ Privileged</code>. Early x86 <code>SGDT</code> failed to trap → fixed via Binary Translation (ESX), Paravirtualization (Hypercalls), or VT-x/AMD-V (VMX Root/Non-Root, VM-Exit/Entry).',
-      '<strong>Memory &amp; I/O:</strong> GVA→GPA→HPA; EPT/NPT worst-case = 20 refs. I/O: Emulation (e1000) &lt; VirtIO (Virtqueues) &lt; SR-IOV (PF/VF + IOMMU).',
-      '<strong>Hypervisors &amp; Disks:</strong> Type 1 (ESXi/Xen/KVM) vs Type 2 (VirtualBox). Disks: RAW (full size), QCOW2 (CoW/snapshots), VMDK (VMware), VHDX (Hyper-V 64TB), AMI (EC2 template).',
-      '<strong>Live Migration &amp; Net:</strong> Pre-copy → Dirty-page rounds → Stop-and-Copy (~20ms) → Resume. VLAN 802.1Q = 12-bit (4,094 usable); VXLAN = 24-bit (16.77M VNIs).',
-      '<strong>Containers:</strong> Namespaces (7 types: PID, NET, MNT, IPC, UTS, USER, CGROUP) + cgroups (<code>cpu.cfs_quota_us</code>, <code>memory.max</code>) + OverlayFS (LowerDir RO + UpperDir RW). Stack: <code>dockerd → containerd → shim → runc</code>.',
-      '<strong>Kubernetes:</strong> Control Plane (<code>kube-apiserver</code>, <code>etcd</code>, <code>kube-scheduler</code>, <code>kube-controller-manager</code>) + Workers (<code>kubelet</code>, <code>kube-proxy</code>, <code>containerd</code>, Pods).',
-      '<strong>SDN &amp; Nitro:</strong> SDN = App (Northbound) → Controller → Data Plane (OpenFlow Southbound). CRUSH(ObjectID, ClusterMap). AWS Nitro replaced Xen Dom0 (15–30% tax) with PCIe ASICs.'
+    formulas: [
+      { k: 'Popek-Goldberg (1974)', v: 'Sensitive Instructions ⊆ Privileged Instructions' },
+      { k: '4-Level EPT Walk', v: '4 × 4 + 4 = 20 memory references (worst-case uncached)' },
+      { k: 'VLAN vs. VXLAN', v: '802.1Q = 12-bit (4,094 usable) | VXLAN = 24-bit (16,777,216 VNIs)' },
+      { k: 'Utilization & Tax', v: 'Bare-metal 5-15% → VM 70-85% | Legacy Xen Dom0 Tax = 15-30%' }
+    ],
+    acronyms: [
+      { term: 'SGDT Bug', def: 'Early x86 sensitive-but-unprivileged instruction (no Ring 1 trap)' },
+      { term: 'VT-x / AMD-V', def: 'VMX Root (Hypervisor) & Non-Root (Guest) with VM-Exit / VM-Entry' },
+      { term: 'VirtIO / SR-IOV', def: 'Shared-memory Virtqueues vs. Direct PCIe PF/VF + IOMMU (VT-d/AMD-Vi)' },
+      { term: 'Disk Formats', def: 'RAW (fast/full), QCOW2 (CoW/snapshots), VMDK (VMware), VHDX (64TB), AMI (EC2 template)' },
+      { term: 'Namespaces (7)', def: 'PID, NET, MNT, IPC, UTS, USER, CGROUP (visibility isolation)' },
+      { term: 'cgroups & OverlayFS', def: 'cfs_quota_us & memory.max (limits) | LowerDir RO + UpperDir RW' }
+    ],
+    flows: [
+      '<strong>Live VM Migration:</strong> Source Active → Iterative Pre-copy (Dirty-page tracking) → Stop-and-Copy (~20 ms pause) → Resume on Destination',
+      '<strong>Docker Run Stack:</strong> <code>docker run</code> → Docker CLI (REST) → <code>dockerd</code> (gRPC) → <code>containerd</code> → <code>containerd-shim</code> (daemonless) → <code>runc</code> → Linux Kernel',
+      '<strong>Kubernetes Apply:</strong> <code>kubectl apply</code> → <code>kube-apiserver</code> → <code>etcd</code> → <code>kube-controller-manager</code> → <code>kube-scheduler</code> → <code>kubelet</code>/<code>containerd</code> → <code>kube-proxy</code>',
+      '<strong>SDN &amp; SDS:</strong> App Plane → Northbound API → SDN Controller (6 functions) → Southbound OpenFlow → Data Plane | <code>CRUSH(ObjectID, ClusterMap)</code>'
+    ],
+    traps: [
+      'IEEE 802.1Q gives 4,094 usable VLANs (NOT 4,096 — IDs 0 and 4095 are reserved).',
+      'AMI is an EC2 launch package/template, not simply a raw virtual disk format.',
+      'ONLY kube-apiserver talks directly to etcd; Pod (not container) is the smallest K8s deployable unit.'
     ]
   },
   {
-    unit: 'Unit 5 Cheat Sheet',
+    id: 'u5',
+    unit: 'Unit 5',
     subtitle: 'Cloud Storage, Security & Cloud Applications',
-    items: [
-      '<strong>STaaS &amp; Tiers:</strong> Bill = Capacity + API + Egress. 11-nines Durability ≠ Availability. Retention: Hot (0d), Warm/IA (30d), Cold/Glacier (90d), Deep Archive (180d).',
-      '<strong>Storage Paradigms:</strong> Block (EBS, iSCSI/FC, mutable) · File (EFS, NFS/SMB, POSIX) · Object (S3, REST, immutable; Multipart &gt;100MB/&gt;5GB).',
-      '<strong>DFS:</strong> HDFS (Active/Standby NameNode, DataNodes 3s/10m/6h, 128MB, 3× rack-aware, WORM) vs. CephFS (BlueStore OSDs, Paxos MONs, multi-active MDS, CRUSH).',
-      '<strong>IAM &amp; Security:</strong> AuthN (401) → AuthZ (403). Explicit Deny &gt; Allow &gt; Implicit Deny. TLS (L4/L7), IPSec (L3), MACsec (L2). SG (Stateful, Allow) vs NACL (Stateless, Allow/Deny).',
-      '<strong>Governance &amp; DR:</strong> Shared Responsibility (IaaS/PaaS/SaaS); GDPR, HIPAA; Masking, Tokenization, Differential Privacy. RPO (past data) vs RTO (downtime): Backup → Pilot Light → Warm Standby → Active-Active.',
-      '<strong>FinOps &amp; 12-Factor:</strong> Metrics/Logs/Traces; RI (72%) vs Spot (90%, 2-min). 12-Factor (Env Config, Stateless Processes, Logs as streams). Netflix (Chaos Monkey/Kong) &amp; Spotify (BigQuery/GKE).'
+    formulas: [
+      { k: 'Cloud Storage Bill', v: 'Capacity Cost + API Transaction Cost + Network Egress Cost' },
+      { k: 'Durability vs. Uptime', v: 'Durability = 11 nines (99.999999999%) | 99.9% Uptime = ≤43.8 min/mo' },
+      { k: 'Storage Tier Retention', v: 'Hot (0d) · Warm/IA (30d) · Cold/Glacier (90d) · Deep Archive (180d)' },
+      { k: 'HDFS Timers & Discounts', v: '3s heartbeat / 10m dead / 6h report · 128MB · 3× | RI 72% · Spot 90% (2-min)' }
+    ],
+    acronyms: [
+      { term: 'Block / File / Object', def: 'EBS (iSCSI, mutable) · EFS (NFS/SMB, POSIX) · S3 (REST, immutable)' },
+      { term: 'S3 Multipart', def: 'Recommended >100 MB, Mandatory >5 GB (5 MB–5 GB parallel parts)' },
+      { term: 'HDFS vs. CephFS', def: 'WORM + Active/Standby NameNode vs. BlueStore OSDs + Paxos MONs + Multi-MDS' },
+      { term: 'AuthN vs. AuthZ', def: 'Who are you? (HTTP 401) → What can you do? (HTTP 403); Explicit Deny > Allow' },
+      { term: 'SG vs. NACL', def: 'SG = Stateful, Allow-only, Instance | NACL = Stateless, Allow/Deny, Subnet' },
+      { term: 'RPO vs. RTO', def: 'RPO = Max Data Loss (Past) | RTO = Max Downtime (Future Recovery)' }
+    ],
+    flows: [
+      '<strong>IAM Evaluation:</strong> Request (JWT/X.509/MFA) → AuthN Fails? 401 → Explicit Deny? 403 → Explicit Allow? Execute → Else Implicit Deny (403)',
+      '<strong>Encryption Layers:</strong> MACsec 802.1AE (L2 Direct Connect) · IPSec ESP (L3 Site-to-Site VPN) · TLS 1.2/1.3 (L4/L7 HTTPS &amp; APIs)',
+      '<strong>DR Cost Ladder:</strong> Backup &amp; Restore ($) → Pilot Light ($$) → Warm Standby ($$$) → Active-Active Multi-Region ($$$$)',
+      '<strong>12-Factor &amp; Cases:</strong> Setup (1-4: Env Config) → Run (5-8: Stateless) → Ops (9-12: Logs stdout) | Netflix (Chaos Monkey/Kong) · Spotify (BigQuery/GKE)'
+    ],
+    traps: [
+      'Object Storage (S3) is immutable — you cannot edit 10 bytes in place without overwriting the full object.',
+      'Security Groups ONLY support Allow rules; use Network ACLs to explicitly Deny a malicious IP.',
+      'Amazon S3 switched from eventual consistency to Strong Read-After-Write Consistency in late 2020.'
     ]
   }
 ];
