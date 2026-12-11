@@ -143,6 +143,7 @@
       items: [
         { id: 'exam-bank', label: 'Exam Q&A Bank (2/5/10M)' },
         { id: 'flashcards', label: 'Flashcards' },
+        { id: 'cases', label: 'Case-Based Scenarios' },
         { id: 'mock-test', label: 'Subjective Mock Paper' }
       ]
     }
@@ -176,6 +177,7 @@
 
   function navigateTo(viewId, scrollTopicId = null, updateHash = true) {
     state.view = viewId;
+    if (viewId === 'mock-test' && state.subjMode === 'cases') state.subjMode = 'subjective';
     if (updateHash) {
       const newHash = scrollTopicId ? `#${viewId}/${scrollTopicId}` : `#${viewId}`;
       if (location.hash !== newHash) history.pushState(null, '', newHash);
@@ -580,6 +582,53 @@
     const subjTopics = state.subjUnit === 'ALL' ? ALL_TOPICS : ALL_TOPICS.filter((t) => t.unitNumber === state.subjUnit);
     const confidentCount = subjTopics.filter((t) => state.subjSelfScore[`${t.id}-${state.subjMarks}`] === 'confident').length;
 
+    if (state.subjMode === 'cases') {
+      const cases = state.subjUnit === 'ALL' ? D.caseScenarios : D.caseScenarios.filter((c) => c.unit === state.subjUnit);
+      const caseConfident = cases.filter((c) => state.subjSelfScore[c.id] === 'confident').length;
+      return `
+        <header class="page-header">
+          <h1 class="page-title">Case-Based &amp; Scenario Questions (${cases.length})</h1>
+          <p class="page-lead">Real-world engineering and architecture scenarios with multi-part exam sub-questions and worked model solutions.</p>
+          <div class="mode-toolbar">
+            <button class="pill-toggle" data-subj-mode="subjective">2/5/10M Questions</button>
+            <button class="pill-toggle active" data-subj-mode="cases">Case Scenarios (${D.caseScenarios.length})</button>
+            <button class="pill-toggle" data-subj-mode="mcq">Quick Check (MCQs)</button>
+          </div>
+          <div class="mode-toolbar">
+            ${['ALL', 'Unit 3', 'Unit 4', 'Unit 5']
+              .map((u) => `<button class="pill-toggle ${state.subjUnit === u ? 'active' : ''}" data-subj-unit="${u}">${u}</button>`)
+              .join('')}
+            <span class="session-score-pill">Confident: ${caseConfident}/${cases.length}</span>
+            <button class="btn" id="resetSubjBtn">Clear Self-Grades</button>
+          </div>
+        </header>
+        ${cases
+          .map((c, i) => {
+            const isRev = !!state.subjRevealed[c.id];
+            const self = state.subjSelfScore[c.id];
+            return `
+              <div class="quiz-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.45rem;">
+                  <span class="tag source">${c.unit} · Case ${i + 1} (${c.marks})</span>
+                  ${self ? `<span class="tag ${self === 'confident' ? '' : 'yield'}" style="${self === 'confident' ? 'color:var(--emerald);background:var(--emerald-soft);border-color:transparent;' : ''}">${self === 'confident' ? '&#10003; Confident' : 'Needs Review'}</span>` : ''}
+                </div>
+                <h3 style="margin:0.2rem 0 0.5rem;font-family:var(--font-display);font-size:1.15rem;">${c.title}</h3>
+                <p style="margin:0 0 0.65rem;color:var(--ink-secondary);font-size:0.93rem;"><strong>Scenario:</strong> ${c.scenario}</p>
+                <ul style="margin:0 0 0.75rem;padding-left:1.25rem;font-size:0.92rem;display:flex;flex-direction:column;gap:0.3rem;">
+                  ${c.questions.map((q) => `<li>${q}</li>`).join('')}
+                </ul>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                  <button class="btn btn-primary" data-subj-reveal="${c.id}">${isRev ? 'Hide Model Solution' : 'Reveal Model Solution'}</button>
+                  ${isRev ? `<button class="btn" data-subj-grade="${c.id}:confident">&#10003; Nailed It</button><button class="btn" data-subj-grade="${c.id}:review">Needs Review</button>` : ''}
+                </div>
+                ${isRev ? `<div class="quiz-feedback" style="margin-top:0.85rem;"><div>${c.answer}</div><div class="exam-keywords">${c.keywords.map((k) => `<span class="kw-chip">${k}</span>`).join('')}</div></div>` : ''}
+              </div>
+            `;
+          })
+          .join('')}
+      `;
+    }
+
     if (state.subjMode === 'mcq') {
       const qs = state.mockFilter === 'ALL' ? D.mockTest : D.mockTest.filter((q) => q.unit === state.mockFilter);
       const answered = qs.filter((q) => state.mockAnswers[D.mockTest.indexOf(q)] !== undefined).length;
@@ -642,6 +691,7 @@
             .join('')}
           <span class="session-score-pill">Confident: ${confidentCount}/${subjTopics.length}</span>
           <button class="btn" id="resetSubjBtn">Clear Self-Grades</button>
+          <button class="pill-toggle" data-subj-mode="cases">Case Scenarios (${D.caseScenarios.length})</button>
           <button class="pill-toggle" data-subj-mode="mcq">Quick Concept Check (Optional)</button>
         </div>
       </header>
@@ -690,6 +740,7 @@
       mnemonics: () => { state.refTab = 'mnemonics'; return renderReferenceHub(); },
       'exam-bank': renderExamBank,
       flashcards: renderFlashcards,
+      cases: () => { state.subjMode = 'cases'; return renderMockTest(); },
       cheatsheets: renderCheatSheets,
       'mock-test': renderMockTest
     };

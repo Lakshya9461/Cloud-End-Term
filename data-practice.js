@@ -607,3 +607,188 @@ window.CLOUD_DATA.coverageChecklist = [
   { unit: 'Unit 5', syllabus: 'Module 9: Observability (Metrics/Logs/Traces), Auto-Scaling & FinOps Cost Optimization', sectionId: 'u5-m9-finops', source: 'Unit 5.pdf (Slides 77–82)' },
   { unit: 'Unit 5', syllabus: 'Module 10: Twelve-Factor App Methodology, Paradigms & Netflix/Spotify Case Studies', sectionId: 'u5-m10-cloud-native', source: 'Unit 5.pdf (Slides 83–91)' }
 ];
+
+window.CLOUD_DATA.caseScenarios = [
+  {
+    id: 'case-u3-1',
+    unit: 'Unit 3',
+    marks: '10 Marks',
+    title: 'Healthcare Appointment Booking Platform (Unit 3 Hands-On Activity)',
+    scenario:
+      'A health-tech startup is launching an online appointment booking platform with: (1) a patient web portal & booking API, (2) a thumbnail/PDF prescription generator triggered on file upload, (3) an isolated legacy billing VM requiring custom OS firewall rules, and (4) sensitive patient medical records subject to strict compliance.',
+    questions: [
+      '(a) Assign IaaS, PaaS, or FaaS to each component and justify your choice.',
+      '(b) Recommend Public, Private, or Hybrid Cloud and explain why.',
+      '(c) Trace how a patient request flows from the browser through the Front-End to Back-End subsystems.'
+    ],
+    answer:
+      '<strong>(a) Service Models:</strong> Use <strong>PaaS</strong> (e.g., Elastic Beanstalk / App Engine) for the patient booking API so developers deploy code without OS patching; <strong>FaaS</strong> (AWS Lambda) for prescription PDF/thumbnail generation because it is event-driven on upload and scales to zero when idle; <strong>IaaS</strong> (EC2/VMs) for legacy billing that needs custom OS &amp; firewall control.<br><strong>(b) Deployment Model:</strong> Choose <strong>Hybrid Cloud</strong> (or Community Cloud if shared across partner hospitals): keep sensitive patient PHI databases in a compliant Private Cloud while scaling the public-facing booking portal elastically in Public Cloud.<br><strong>(c) Request Flow:</strong> Patient Browser (Front-End) → HTTPS → <strong>API Gateway</strong> (routing &amp; initial auth) → Back-End <strong>Security Subsystem (IAM/TLS)</strong> → <strong>Runtime / Compute</strong> → Encrypted Database/Storage.',
+    keywords: ['IaaS / PaaS / FaaS', 'Hybrid Cloud', 'API Gateway', 'Scale-to-Zero', 'IAM', 'Compliance']
+  },
+  {
+    id: 'case-u3-2',
+    unit: 'Unit 3',
+    marks: '5 Marks',
+    title: 'Black Friday E-Commerce Traffic Spike (CapEx vs. Elastic OpEx)',
+    scenario:
+      'An online retail store normally handles 500 concurrent users, but during a 48-hour Black Friday sale traffic surges 10×. Their on-premises IT team proposes buying 50 extra physical servers.',
+    questions: [
+      '(a) Why is buying 50 physical servers inefficient under the Traditional Client-Server model?',
+      '(b) Explain how Cloud Architecture handles this spike using Horizontal Scaling and OpEx pricing.'
+    ],
+    answer:
+      '<strong>(a) Traditional Problem:</strong> Buying 50 physical servers requires high upfront <strong>CapEx</strong> and manual procurement (days/weeks); those servers then sit idle for the remaining 363 days of the year (severe under-utilization).<br><strong>(b) Cloud Solution:</strong> Cloud uses <strong>Horizontal Scaling (Scale-Out)</strong> behind a load balancer: an Auto-Scaling Group automatically spins up 50 extra VM instances when CPU hits 70%, and terminates them when traffic drops, billing strictly per hour used under <strong>OpEx</strong>.',
+    keywords: ['CapEx vs OpEx', 'Horizontal Scaling (Scale-Out)', 'Auto-Scaling', 'Under-utilization', 'Load Balancer']
+  },
+  {
+    id: 'case-u3-3',
+    unit: 'Unit 3',
+    marks: '5 Marks',
+    title: 'IoT Smart-Campus vs. Live Stock Ticker Protocol Selection',
+    scenario:
+      'A university is building two cloud features: (1) 2,000 battery-powered classroom temperature sensors reporting every 30 seconds over low-bandwidth Wi-Fi, and (2) a live exam-seat availability dashboard updating students in real time.',
+    questions: [
+      '(a) Select the best communication protocol for each feature and justify.',
+      '(b) Contrast how SOAP (with WSDL/UDDI) differs from REST if a third-party mobile app consumes the seat data.'
+    ],
+    answer:
+      '<strong>(a) Protocols:</strong> Use <strong>MQTT</strong> for the 2,000 classroom sensors (lightweight publish/subscribe with minimal bandwidth/battery overhead). Use <strong>WebSockets</strong> for the live dashboard (full-duplex bidirectional TCP pushing instant updates without repeated polling).<br><strong>(b) SOAP vs. REST:</strong> SOAP is rigid XML with built-in WS-Security, described by <strong>WSDL</strong> and discovered via <strong>UDDI</strong>; REST is stateless, cacheable HTTP using lightweight JSON, ideal for mobile apps.',
+    keywords: ['MQTT', 'WebSockets', 'REST vs SOAP', 'WSDL', 'UDDI', 'Pub/Sub']
+  },
+  {
+    id: 'case-u4-1',
+    unit: 'Unit 4',
+    marks: '10 Marks',
+    title: 'Early x86 Virtualization Failure & Hardware-Assisted Fix',
+    scenario:
+      'A hypervisor developer moves an unmodified legacy Guest OS from Ring 0 to Ring 1 (Ring Deprivileging). During testing, the Guest OS executes the <code>SGDT</code> instruction and unexpectedly reads the host machine\'s descriptor table without triggering a trap to the VMM.',
+    questions: [
+      '(a) Which Popek-Goldberg (1974) requirement was violated and why?',
+      '(b) Compare how Dynamic Binary Translation, Paravirtualization, and Intel VT-x/AMD-V solve this problem.'
+    ],
+    answer:
+      '<strong>(a) Violation:</strong> Popek-Goldberg requires <code>Sensitive Instructions ⊆ Privileged Instructions</code>. <code>SGDT</code> was <em>sensitive</em> (revealed system state) but <em>unprivileged</em>, so it did not trap in Ring 1, breaking Fidelity/Isolation.<br><strong>(b) 3 Solutions:</strong> (1) <strong>Dynamic Binary Translation</strong> (early VMware ESX) rewrites non-trapping instructions at runtime (10-30% CPU overhead, unmodified OS); (2) <strong>Paravirtualization</strong> (early Xen) modifies Guest OS source to use <strong>Hypercalls</strong> (fast, no closed-source Windows); (3) <strong>Hardware-Assisted (VT-x/AMD-V)</strong> adds <strong>VMX Root</strong> (Hypervisor) &amp; <strong>VMX Non-Root</strong> (Guest Ring 0) with automatic hardware <strong>VM-Exit / VM-Entry</strong>.',
+    keywords: ['Popek-Goldberg', 'Sensitive ⊆ Privileged', 'SGDT', 'Ring Deprivileging', 'Binary Translation', 'Hypercall', 'VMX Root / VM-Exit']
+  },
+  {
+    id: 'case-u4-2',
+    unit: 'Unit 4',
+    marks: '5 Marks',
+    title: 'Zero-Downtime Host Maintenance via Live VM Migration',
+    scenario:
+      'A datacenter engineer must replace faulty RAM on Physical Host A without shutting down an active 8 GB database VM serving live student registrations.',
+    questions: [
+      '(a) Trace the 4 phases of Pre-Copy Live VM Migration to move the VM to Host B.',
+      '(b) What happens if the database modifies memory pages faster than the network copies them?'
+    ],
+    answer:
+      '<strong>(a) 4 Phases:</strong> (1) VM runs on Host A; (2) <strong>Iterative Pre-Copy</strong> copies all 8 GB RAM over the network while tracking dirty pages and re-copying only modified pages in rounds; (3) <strong>Stop-and-Copy</strong> pauses the VM briefly (~20 ms example) to transfer final dirty pages &amp; CPU registers; (4) VM resumes on Host B.<br><strong>(b) High Dirty Rate:</strong> Iterative rounds converge slowly until the hypervisor enforces the Stop-and-Copy pause to flush remaining dirty pages consistently.',
+    keywords: ['Pre-Copy', 'Dirty-Page Tracking', 'Stop-and-Copy', '~20 ms Pause', 'vMotion / KVM']
+  },
+  {
+    id: 'case-u4-3',
+    unit: 'Unit 4',
+    marks: '10 Marks',
+    title: 'Deploying 50 Identical Microservices: Containers vs. VMs',
+    scenario:
+      'A SaaS team needs to run 50 isolated instances of a Python web service on a single Linux server with strict memory caps (256 MB each) and minimal disk usage.',
+    questions: [
+      '(a) Why are Containers preferred over 50 full VMs here (compare boot time, RAM, and disk)?',
+      '(b) Explain the exact roles of Namespaces, cgroups (<code>memory.max</code>), and OverlayFS (<code>LowerDir</code> / <code>UpperDir</code>).',
+      '(c) Why do running containers survive if <code>dockerd</code> restarts?'
+    ],
+    answer:
+      '<strong>(a) Containers vs. VMs:</strong> 50 VMs need 50 Guest OSes (30-120s boot, 1-8 GB RAM each), whereas Containers share the host kernel (ms-2s boot, 10-100 MB RAM).<br><strong>(b) Kernel Primitives:</strong> <strong>Namespaces</strong> (PID, NET, MNT, UTS, IPC, USER, CGROUP) isolate visibility; <strong>cgroups</strong> enforce <code>memory.max = 256M</code> and CPU quota (<code>cpu.cfs_quota_us</code>); <strong>OverlayFS</strong> shares one immutable <code>LowerDir</code> image across all 50 containers, giving each only a thin writable <code>UpperDir</code>.<br><strong>(c) Daemonless Containers:</strong> <code>containerd-shim</code> acts as the parent process of each container above <code>runc</code>, decoupling running containers from <code>dockerd</code>.',
+    keywords: ['Namespaces', 'cgroups (memory.max)', 'OverlayFS (LowerDir/UpperDir)', 'containerd-shim', 'runc']
+  },
+  {
+    id: 'case-u4-4',
+    unit: 'Unit 4',
+    marks: '5 Marks',
+    title: 'Noisy Neighbor Latency on Legacy EC2 vs. AWS Nitro',
+    scenario:
+      'Two tenants share a legacy Xen EC2 host. Tenant A starts heavy 25 Gbps network &amp; EBS disk traffic, and Tenant B\'s latency-sensitive API immediately suffers severe CPU jitter.',
+    questions: [
+      '(a) Explain why Tenant B suffers on Legacy Xen (what is the "Hypervisor Tax" and Dom0 bottleneck?).',
+      '(b) How does the AWS Nitro System eliminate this problem?'
+    ],
+    answer:
+      '<strong>(a) Legacy Xen Problem:</strong> Xen routes every packet and EBS I/O through software emulation in the privileged <strong>Dom0</strong> VM on the host CPU, consuming 15-30% CPU/RAM (<strong>Hypervisor Tax</strong>). Tenant A\'s I/O starves host CPU cycles, causing noisy-neighbor jitter for Tenant B.<br><strong>(b) AWS Nitro Fix:</strong> Nitro eliminates Dom0 completely, offloading VPC networking, EBS NVMe, local storage, and security onto dedicated <strong>Nitro PCIe ASICs</strong> with a tiny KVM core—delivering ~100% host CPU/RAM and jitter-free line-rate I/O.',
+    keywords: ['Dom0', 'Hypervisor Tax (15-30%)', 'Noisy Neighbor', 'AWS Nitro', 'PCIe ASICs']
+  },
+  {
+    id: 'case-u5-1',
+    unit: 'Unit 5',
+    marks: '5 Marks',
+    title: 'Choosing Cloud Storage Paradigms & Tiers for a Media Startup',
+    scenario:
+      'A video-streaming startup stores: (1) transactional PostgreSQL user accounts, (2) shared CMS templates edited concurrently by 20 web servers, (3) 50 TB of 4K video files streamed over HTTP, and (4) 5-year-old tax audit archives.',
+    questions: [
+      '(a) Match each workload to Block, File, or Object storage with protocols.',
+      '(b) Which storage tier should hold the 5-year-old audit archives, and what is its retrieval trade-off?'
+    ],
+    answer:
+      '<strong>(a) Storage Mapping:</strong> (1) PostgreSQL → <strong>Block Storage</strong> (AWS EBS, iSCSI/NVMe-oF, sub-ms random in-place writes); (2) Shared CMS → <strong>File Storage</strong> (AWS EFS, NFSv4, multi-writer POSIX locking); (3) 4K Videos → <strong>Object Storage</strong> (Amazon S3, REST HTTP, Multipart Upload &gt;100 MB, 11-nines durability).<br><strong>(b) Archive Tier:</strong> <strong>Deep Archive</strong> (ultra-low cost, 180-day minimum billable retention, 12-48 hour retrieval latency).',
+    keywords: ['Block (EBS)', 'File (EFS/NFS)', 'Object (S3/REST)', 'Deep Archive (180d)', '11 Nines Durability']
+  },
+  {
+    id: 'case-u5-2',
+    unit: 'Unit 5',
+    marks: '10 Marks',
+    title: 'HDFS DataNode Failure vs. CephFS Autonomous Recovery',
+    scenario:
+      'In a 500-node storage cluster, Rack 2 loses power, taking 20 storage nodes offline simultaneously while analytics jobs are running.',
+    questions: [
+      '(a) How does HDFS detect the dead DataNodes and restore its Replication Factor of 3?',
+      '(b) How does CephFS (RADOS + CRUSH + MONs) handle the same failure differently without a NameNode bottleneck?'
+    ],
+    answer:
+      '<strong>(a) HDFS Recovery:</strong> DataNodes send heartbeats every <strong>3 seconds</strong>; after <strong>10 minutes</strong> of silence, the Active NameNode marks them Dead, checks block maps, and instructs surviving DataNodes to re-replicate under-replicated 128 MB blocks across different racks.<br><strong>(b) CephFS Recovery:</strong> Peer <strong>BlueStore OSDs</strong> detect missing peers, <strong>Paxos MONs</strong> increment the lightweight Cluster Map epoch, and OSDs autonomously re-replicate objects using deterministic <code>CRUSH(ObjectID, ClusterMap)</code> placement rules (which already separated replicas across failure domains).',
+    keywords: ['HDFS (3s/10m/6h)', 'Rack-Aware Replication', 'Ceph BlueStore OSD', 'Paxos MONs', 'CRUSH Algorithm']
+  },
+  {
+    id: 'case-u5-3',
+    unit: 'Unit 5',
+    marks: '10 Marks',
+    title: 'University Exam Portal IAM & VPC Network Security Breach Prevention',
+    scenario:
+      'A university hosts its Student Grade Portal in a cloud VPC. A faculty member has an RBAC <code>Editor</code> role, but a compliance rule states no grades may be edited after final results are published. Meanwhile, an attacker IP tries to probe the backend database directly from the Internet.',
+    questions: [
+      '(a) Trace what happens when the faculty member tries to edit a published grade (include HTTP status codes).',
+      '(b) How should Security Groups (SG) and Network ACLs (NACL) be configured to block the attacker IP and isolate the database?'
+    ],
+    answer:
+      '<strong>(a) IAM Flow:</strong> Credentials (OIDC JWT + MFA) pass <strong>AuthN</strong> (invalid creds would return <code>HTTP 401</code>). During <strong>AuthZ</strong>, the compliance rule acts as an <strong>Explicit Deny</strong>, which <em>always overrides</em> the RBAC <code>Editor</code> Allow rule, returning <code>HTTP 403 Forbidden</code>.<br><strong>(b) VPC Isolation:</strong> Place an explicit <strong>Deny rule</strong> for the attacker IP at the top of the subnet\'s <strong>Network ACL</strong> (stateless, numerical order), and place the database in a private subnet with a stateful <strong>Security Group</strong> allowing inbound DB traffic <em>only</em> from the Application Server\'s Security Group.',
+    keywords: ['AuthN (401)', 'AuthZ (403)', 'Explicit Deny > Allow', 'Network ACL (Stateless/Deny)', 'Security Group (Stateful/Allow)']
+  },
+  {
+    id: 'case-u5-4',
+    unit: 'Unit 5',
+    marks: '5 Marks',
+    title: 'Banking App Disaster Recovery (RPO/RTO) & FinOps Optimization',
+    scenario:
+      'A fintech app requires at most 1 minute of data loss (RPO) and under 5 minutes of downtime (RTO) during a regional outage, while its nightly stateless log-processing batch jobs currently run on expensive On-Demand VMs.',
+    questions: [
+      '(a) Select the right DR strategy from the DR Spectrum (Backup &amp; Restore, Pilot Light, Warm Standby, Active-Active) and justify.',
+      '(b) Recommend a compute purchasing model and 2 FinOps strategies to cut the monthly cloud bill.'
+    ],
+    answer:
+      '<strong>(a) DR Strategy:</strong> Choose <strong>Warm Standby</strong> (complete scaled-down app running continuously in secondary region → single-digit minute RTO, seconds of RPO) or <strong>Active-Active Multi-Region</strong> (near-zero RTO/RPO if budget allows). Backup &amp; Restore (tens of hours) and Pilot Light (tens of minutes) miss the 5-min RTO.<br><strong>(b) FinOps:</strong> Move nightly fault-tolerant batch jobs to <strong>Spot Instances</strong> (up to 90% off, handles 2-min reclaim notice), use <strong>Reserved Instances / Savings Plans</strong> (up to 72% off) for steady 24/7 services, plus <strong>Rightsizing</strong> and <strong>Zombie EBS/EIP cleanup</strong>.',
+    keywords: ['RPO / RTO', 'Warm Standby', 'Active-Active', 'Spot Instances (90%)', 'Reserved (72%)', 'FinOps']
+  },
+  {
+    id: 'case-u5-5',
+    unit: 'Unit 5',
+    marks: '5 Marks',
+    title: 'Fixing a Non-Cloud-Native Legacy App Using the Twelve-Factor Methodology',
+    scenario:
+      'A team containerized a legacy monolith, but it still: (1) hardcodes database passwords inside <code>config.py</code>, (2) stores user session state in local server RAM, and (3) writes debug logs to <code>/var/log/app.log</code> inside the container.',
+    questions: [
+      '(a) Identify the 3 Twelve-Factor App principles violated.',
+      '(b) Explain the cloud-native fix for each so Kubernetes can scale and restart Pods safely.'
+    ],
+    answer:
+      '<strong>(a) Violations:</strong> (1) <strong>Factor 3 (Config)</strong>, (2) <strong>Factor 6 (Processes)</strong>, (3) <strong>Factor 11 (Logs)</strong>.<br><strong>(b) Fixes:</strong> (1) Inject DB credentials via environment variables/Secrets; (2) Externalize session state to a Backing Service like Redis (Factor 4) so processes remain <strong>stateless</strong>; (3) Emit logs to <code>stdout</code> as unbuffered event streams collected by CloudWatch/Loki.',
+    keywords: ['Twelve-Factor App', 'Factor 3: Config', 'Factor 6: Stateless Processes', 'Factor 11: Logs', 'Backing Services']
+  }
+];
