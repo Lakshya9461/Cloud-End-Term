@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-world="swiss">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Computing Study Atlas - Units 3, 4 &amp; 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-fill" id="readingProgress"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+      <div class="brand">
+        <span>Cloud Atlas</span>
+        <span class="brand-badge">Units 3 · 4 · 5</span>
+      </div>
+    </div>
+
+    <div class="search-wrap" role="search">
+      <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        type="search"
+        id="globalSearch"
+        class="search-input"
+        placeholder="Search topics, protocols, definitions, mnemonics..."
+        autocomplete="off"
+        aria-label="Search study notes"
+      />
+      <span class="search-kbd">/</span>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="pill-toggle" id="modeDepthBtn" title="Switch between Beginner and Detailed explanations">
+        <span id="modeDepthLabel">Detailed</span>
+      </button>
+      <button class="pill-toggle" id="modeRevBtn" title="Show only definitions, mnemonics, and exam answers">
+        Quick<span class="hide-sm"> Rev</span>
+      </button>
+      <button class="pill-toggle" id="modeHideAnsBtn" title="Blur model answers for active recall">
+        Blur<span class="hide-sm"> Answers</span>
+      </button>
+      <div class="theme-menu-wrap">
+        <button class="pill-toggle" id="themeMenuBtn" aria-haspopup="true" aria-expanded="false" title="Choose visual theme">
+          <span class="theme-swatch" id="activeThemeSwatch"></span>
+          <span class="hide-sm" id="activeThemeLabel">Swiss</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+        <div class="theme-dropdown" id="themeDropdown" role="menu" aria-label="Visual themes">
+          <button class="theme-opt" role="menuitemradio" data-world="swiss">
+            <span class="theme-dots"><i style="background:#d62828"></i><i style="background:#1e40af"></i><i style="background:#f7f8fa"></i></span>
+            <span><strong>Swiss Modular</strong><small>Signal-white grid · Swiss red &amp; cobalt</small></span>
+          </button>
+          <button class="theme-opt" role="menuitemradio" data-world="tokyo">
+            <span class="theme-dots"><i style="background:#e11d48"></i><i style="background:#0f172a"></i><i style="background:#ffffff"></i></span>
+            <span><strong>Tokyo Tech</strong><small>High-density ruled bento · utility crimson</small></span>
+          </button>
+          <button class="theme-opt" role="menuitemradio" data-world="blueprint">
+            <span class="theme-dots"><i style="background:#154296"></i><i style="background:#0284c7"></i><i style="background:#eef4fb"></i></span>
+            <span><strong>Blueprint Studio</strong><small>Vellum drafting grid · Prussian cobalt</small></span>
+          </button>
+          <button class="theme-opt" role="menuitemradio" data-world="midnight">
+            <span class="theme-dots"><i style="background:#6366f1"></i><i style="background:#06b6d4"></i><i style="background:#0b0f17"></i></span>
+            <span><strong>Midnight Obsidian</strong><small>Modern slate-indigo · electric cyan</small></span>
+          </button>
+        </div>
+      </div>
+      <button class="pill-toggle" id="themeToggle" aria-label="Toggle light or dark theme" title="Switch between light and dark theme">
+        <span id="themeIcon">&#9790;</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Course Navigation">
+      <div class="sidebar-mobile-head">
+        <strong>Navigation</strong>
+        <button class="menu-btn" id="sidebarClose" aria-label="Close navigation">&times;</button>
+      </div>
+      <div class="sidebar-progress">
+        <div class="progress-header">
+          <span>Syllabus Mastery</span>
+          <span id="overallPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="overallBar" style="width: 0%"></div>
+        </div>
+        <div class="unit-mini-bars">
+          <div>U3: <strong id="u3Pct">0%</strong></div>
+          <div>U4: <strong id="u4Pct">0%</strong></div>
+          <div>U5: <strong id="u5Pct">0%</strong></div>
+        </div>
+      </div>
+
+      <nav id="sidebarNav"></nav>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <noscript>
+        <p>Please enable JavaScript to use the interactive Cloud Computing Study Atlas.</p>
+      </noscript>
+    </main>
+  </div>
+
+  <script defer src="data-unit3.js"></script>
+  <script defer src="data-unit4.js"></script>
+  <script defer src="data-unit5.js"></script>
+  <script defer src="data-practice.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
