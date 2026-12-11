@@ -959,6 +959,13 @@
     const nowOpen = $('#sidebar').classList.toggle('open');
     $('#sidebarBackdrop')?.classList.toggle('open', nowOpen);
   });
+  $('#mobMenuFab')?.addEventListener('click', () => {
+    $('#sidebar').classList.add('open');
+    $('#sidebarBackdrop')?.classList.add('open');
+  });
+  $('#mobTopFab')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   $('#sidebarClose')?.addEventListener('click', closeMobileSidebar);
   $('#sidebarBackdrop')?.addEventListener('click', closeMobileSidebar);
 

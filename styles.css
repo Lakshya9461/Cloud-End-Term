@@ -252,13 +252,14 @@
 
 /* Reset & Base */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; overflow-x: clip; }
 body {
   margin: 0;
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--ink);
   line-height: 1.68;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
@@ -1263,35 +1264,67 @@ body.quick-rev .prose-long {
   .search-kbd { display: none; }
 }
 
+.mobile-fab { display: none; }
+
 @media (max-width: 760px) {
   .topbar {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: auto;
     min-height: var(--topbar-h);
     flex-wrap: wrap;
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.85rem;
     gap: 0.45rem;
   }
   .topbar-left { flex: 1 1 auto; gap: 0.45rem; }
   .brand { font-size: 1.08rem; }
-  .topbar-actions { flex-shrink: 0; gap: 0.28rem; }
+  .topbar-actions { flex-shrink: 0; gap: 0.3rem; }
+  .theme-dropdown {
+    right: -2.2rem;
+    max-width: calc(100vw - 1.5rem);
+  }
   .search-wrap {
     order: 3;
     flex: 1 1 100%;
     max-width: none;
   }
-  .search-input { font-size: 16px; min-height: 40px; }
-  .pill-toggle { min-height: 36px; padding: 0.28rem 0.52rem; font-size: 0.74rem; }
+  .search-input { font-size: 16px; min-height: 42px; }
+  .pill-toggle { min-height: 38px; padding: 0.3rem 0.58rem; font-size: 0.75rem; }
   .brand-badge { display: none; }
   .pill-toggle span.hide-sm { display: none; }
   .app-shell { padding-top: 0; }
-  .main-content { padding-top: 1.25rem; }
-  .topic-block.high-yield { margin: 0; padding: 1.5rem 1rem; }
+  .main-content {
+    padding: 1.15rem 0.95rem 5.5rem;
+    overflow-x: clip;
+  }
+  .topic-block, .diagram-box, .table-wrap, .exam-drawer, .callout, .tech-details {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .table-wrap, .diagram-svg-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .topic-block.high-yield { margin: 0; padding: 1.35rem 0.95rem; }
+  .res-pill, .exam-tab, .quiz-opt { min-height: 40px; }
+  .flashcard { min-height: 220px; }
+  .flashcard-face { padding: 1.2rem; }
+  .mobile-fab {
+    display: flex;
+    gap: 0.4rem;
+    position: fixed;
+    bottom: 0.9rem;
+    right: 0.9rem;
+    z-index: 850;
+  }
+  .mobile-fab .btn {
+    min-height: 40px;
+    padding: 0.45rem 0.8rem;
+    box-shadow: var(--shadow-md);
+    border-radius: 999px;
+  }
 }
 
 @media print {
-  .topbar, .sidebar, .reading-progress-track, .mode-toolbar, .complete-check, .menu-btn {
+  .topbar, .sidebar, .reading-progress-track, .mode-toolbar, .complete-check, .menu-btn, .mobile-fab {
     display: none !important;
   }
   .app-shell { padding-top: 0; display: block; }
