@@ -177,7 +177,8 @@
 
   function navigateTo(viewId, scrollTopicId = null, updateHash = true) {
     state.view = viewId;
-    if (viewId === 'mock-test' && state.subjMode === 'cases') state.subjMode = 'subjective';
+    if (viewId === 'cases') state.subjMode = 'cases';
+    else if (viewId === 'mock-test' && state.subjMode === 'cases') state.subjMode = 'subjective';
     if (updateHash) {
       const newHash = scrollTopicId ? `#${viewId}/${scrollTopicId}` : `#${viewId}`;
       if (location.hash !== newHash) history.pushState(null, '', newHash);
@@ -740,7 +741,7 @@
       mnemonics: () => { state.refTab = 'mnemonics'; return renderReferenceHub(); },
       'exam-bank': renderExamBank,
       flashcards: renderFlashcards,
-      cases: () => { state.subjMode = 'cases'; return renderMockTest(); },
+      cases: renderMockTest,
       cheatsheets: renderCheatSheets,
       'mock-test': renderMockTest
     };
@@ -976,7 +977,12 @@
     const subjMarksBtn = e.target.closest('[data-subj-marks]');
     if (subjMarksBtn) { state.subjMarks = subjMarksBtn.dataset.subjMarks; renderMain(); return; }
     const subjModeBtn = e.target.closest('[data-subj-mode]');
-    if (subjModeBtn) { state.subjMode = subjModeBtn.dataset.subjMode; renderMain(); return; }
+    if (subjModeBtn) {
+      state.subjMode = subjModeBtn.dataset.subjMode;
+      const targetView = state.subjMode === 'cases' ? 'cases' : 'mock-test';
+      navigateTo(targetView);
+      return;
+    }
     const subjRevBtn = e.target.closest('[data-subj-reveal]');
     if (subjRevBtn) {
       const k = subjRevBtn.dataset.subjReveal;
