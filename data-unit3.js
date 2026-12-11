@@ -79,6 +79,7 @@ window.CLOUD_DATA.unit3 = {
     },
     {
       id: 'u3-client-server',
+      diagramId: 'diag-client-server',
       eli5: 'Buying your own giant school bus when you only need a ride once a year is <strong>Traditional Client-Server</strong> (expensive and sits empty). Calling extra cabs only when your friends visit and paying only for that ride is <strong>Cloud Architecture</strong>.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Traditional+Client+Server+vs+Cloud+Computing+Architecture+Horizontal+Vertical+Scaling' },
@@ -136,6 +137,7 @@ window.CLOUD_DATA.unit3 = {
     },
     {
       id: 'u3-networks-protocols',
+      diagramId: 'diag-protocols-ws',
       eli5: 'Computers talk to each other using rules called <strong>protocols</strong>, just like people use phone calls, postcards, or walkie-talkies. <strong>REST</strong> is a neat postcard, <strong>gRPC</strong> is super-fast factory mail, <strong>MQTT</strong> is a tiny walkie-talkie for sensors, and <strong>WebSockets</strong> is a live phone call.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Cloud+Communication+Protocols+REST+gRPC+MQTT+WebSockets+SOAP+WSDL+UDDI' },
@@ -320,6 +322,7 @@ window.CLOUD_DATA.unit3 = {
     },
     {
       id: 'u3-platforms-cases',
+      diagramId: 'diag-case-studies-u3',
       eli5: 'Big cloud companies like <strong>AWS, Azure, and Google Cloud</strong> rent out millions of supercomputers. <strong>Netflix</strong> uses AWS to stream movies to the whole world without crashing, and <strong>Spotify</strong> uses Google Cloud to guess which songs you will love next.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=AWS+vs+Azure+vs+GCP+Netflix+Chaos+Monkey+Spotify+BigQuery+Case+Study' },

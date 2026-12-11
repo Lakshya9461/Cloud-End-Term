@@ -239,6 +239,194 @@ window.CLOUD_DATA.diagrams = [
       <g class="diag-node" data-node="event"><circle cx="380" cy="78" r="16" fill="var(--crimson)"/><text x="380" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="var(--crimson)">DISASTER</text></g>
       <g class="diag-node" data-node="rto"><rect x="438" y="24" width="270" height="44" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="573" y="45" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--emerald)">RTO (Max Downtime) →</text><text x="573" y="60" text-anchor="middle" font-size="9.5" fill="var(--ink-secondary)">Disaster to Service Restored</text></g>
     </svg>`
+  },
+  {
+    id: 'diag-client-server',
+    unit: 'Unit 3',
+    title: 'Traditional Vertical Scaling vs. Cloud Horizontal Auto-Scaling',
+    caption: 'Select either architecture to compare CapEx provisioning against elastic Scale-Out.',
+    nodes: {
+      trad: { label: 'Traditional Client-Server (Scale-Up)', detail: 'Single dedicated server upgraded vertically; manual hardware procurement (days/weeks), high upfront CapEx, idle capacity off-peak.' },
+      cloud: { label: 'Cloud Architecture (Scale-Out)', detail: 'Load balancer distributes traffic across elastic VM pools; auto-scales out at 70% CPU and scales in when traffic drops (OpEx).' }
+    },
+    svg: `<svg viewBox="0 0 760 185" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="trad"><rect x="16" y="18" width="340" height="148" rx="8" fill="var(--surface)" stroke="var(--amber)"/><text x="186" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Traditional: Vertical (Scale-Up)</text><rect x="96" y="62" width="180" height="58" rx="6" fill="var(--amber-soft)"/><text x="186" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">1 Giant Physical Server</text><text x="186" y="106" text-anchor="middle" font-size="9.5" fill="var(--ink-muted)">CapEx · Single-Tenant · Hardware Ceiling</text><text x="186" y="144" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">50 idle servers 364 days/year</text></g>
+      <g class="diag-node" data-node="cloud"><rect x="394" y="18" width="350" height="148" rx="8" fill="var(--surface)" stroke="var(--emerald)"/><text x="569" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Cloud: Horizontal (Scale-Out)</text><rect x="424" y="58" width="290" height="28" rx="5" fill="var(--accent-soft)"/><text x="569" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent-ink)">Load Balancer + Auto-Scaling Group</text><rect x="424" y="96" width="88" height="36" rx="5" fill="var(--emerald-soft)"/><text x="468" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald)">VM 1</text><rect x="525" y="96" width="88" height="36" rx="5" fill="var(--emerald-soft)"/><text x="569" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald)">VM 2</text><rect x="626" y="96" width="88" height="36" rx="5" fill="var(--emerald-soft)"/><text x="670" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="var(--emerald)">+VM N</text><text x="569" y="150" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">OpEx · Spins up at 70% CPU</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-protocols-ws',
+    unit: 'Unit 3',
+    title: 'Cloud Communication Protocols & Web Services Stack',
+    caption: 'Select any protocol family to inspect its transport, payload format, and ideal cloud workload.',
+    nodes: {
+      rest: { label: 'HTTP/HTTPS & REST', detail: 'Stateless Web APIs using GET/POST/PUT/DELETE with JSON payloads over TLS.' },
+      grpc: { label: 'gRPC & WebSockets', detail: 'gRPC delivers ultra-fast microservice RPC; WebSockets provides full-duplex bidirectional TCP for live chat/tickers.' },
+      mqtt: { label: 'MQTT (IoT Pub/Sub)', detail: 'Lightweight publish/subscribe protocol built for low-bandwidth, battery-constrained IoT sensors.' },
+      soap: { label: 'SOAP + WSDL + UDDI', detail: 'Enterprise XML messaging with WS-Security; WSDL describes service methods in XML, UDDI acts as the discovery registry.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="rest"><rect x="14" y="22" width="172" height="130" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="100" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">REST / HTTPS</text><text x="100" y="82" text-anchor="middle" font-size="10" fill="var(--ink)">Stateless Web APIs</text><text x="100" y="102" text-anchor="middle" font-size="10" fill="var(--ink-muted)">JSON + HTTP Verbs</text></g>
+      <g class="diag-node" data-node="grpc"><rect x="200" y="22" width="172" height="130" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="286" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">gRPC &amp; WebSockets</text><text x="286" y="82" text-anchor="middle" font-size="10" fill="var(--ink)">Fast Microservices</text><text x="286" y="102" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Full-Duplex Real-Time</text></g>
+      <g class="diag-node" data-node="mqtt"><rect x="386" y="22" width="172" height="130" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="472" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">MQTT</text><text x="472" y="82" text-anchor="middle" font-size="10" fill="var(--ink)">Lightweight Pub/Sub</text><text x="472" y="102" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Constrained IoT</text></g>
+      <g class="diag-node" data-node="soap"><rect x="572" y="22" width="174" height="130" rx="8" fill="var(--surface)" stroke="var(--border-strong)"/><text x="659" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">SOAP / WSDL / UDDI</text><text x="659" y="82" text-anchor="middle" font-size="10" fill="var(--ink)">XML + WS-Security</text><text x="659" y="102" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Describe &amp; Discover</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-case-studies-u3',
+    unit: 'Unit 3',
+    title: 'Real-World Cloud Architectures: Netflix (AWS) & Spotify (GCP)',
+    caption: 'Select either case study pipeline to inspect its cloud services and resilience design.',
+    nodes: {
+      netflix: { label: 'Netflix on AWS', detail: 'EC2 runs thousands of microservices, S3 stores petabytes of video masters, and Chaos Monkey randomly kills EC2 instances to test self-healing.' },
+      spotify: { label: 'Spotify on GCP', detail: 'Streams billions of music events into Google BigQuery & Dataflow for ML models powering Discover Weekly in seconds.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="netflix"><rect x="16" y="20" width="354" height="135" rx="8" fill="var(--surface)" stroke="var(--accent)"/><text x="193" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--accent-ink)">Netflix on AWS (200M+ Users)</text><text x="193" y="76" text-anchor="middle" font-size="10.5" fill="var(--ink)">EC2 Microservices + S3 Video Masters</text><text x="193" y="100" text-anchor="middle" font-size="10.5" fill="var(--ink-secondary)">Chaos Monkey: Random Instance Termination</text><text x="193" y="124" text-anchor="middle" font-size="10" fill="var(--emerald)">Self-Healing Active-Active Multi-Region</text></g>
+      <g class="diag-node" data-node="spotify"><rect x="390" y="20" width="354" height="135" rx="8" fill="var(--surface)" stroke="var(--emerald)"/><text x="567" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--emerald)">Spotify on GCP (Analytics Pipeline)</text><text x="567" y="76" text-anchor="middle" font-size="10.5" fill="var(--ink)">Music Streams → Kafka / PubSub → BigQuery</text><text x="567" y="100" text-anchor="middle" font-size="10.5" fill="var(--ink-secondary)">ML Models → Discover Weekly Playlists</text><text x="567" y="124" text-anchor="middle" font-size="10" fill="var(--accent)">Query times cut from hours to seconds</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-mem-io-virt',
+    unit: 'Unit 4',
+    title: 'Memory Translation (EPT/NPT) & I/O Virtualization Paths',
+    caption: 'Select Memory EPT, VirtIO, or SR-IOV to inspect address walks and VM-Exit overhead.',
+    nodes: {
+      mem: { label: 'Memory Virtualization (GVA → GPA → HPA)', detail: 'Hardware EPT/NPT avoids Shadow Page Table VM-Exits; worst-case uncached 4-level walk takes 4×4+4 = 20 memory references.' },
+      virtio: { label: 'VirtIO Paravirtualized I/O', detail: 'Guest virtio-net/virtio-blk drivers batch asynchronous I/O requests into shared-memory Virtqueues, reducing VM-Exits.' },
+      sriov: { label: 'SR-IOV + IOMMU (Direct Assignment)', detail: 'PCIe NIC exposes 1 PF + multiple VFs directly to VMs; IOMMU (VT-d / AMD-Vi) enforces hardware DMA memory isolation.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="mem"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="131" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Memory: EPT / NPT</text><text x="131" y="78" text-anchor="middle" font-size="10.5" fill="var(--ink)">GVA → GPA → HPA</text><text x="131" y="102" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Hardware MMU 2D Walk</text><text x="131" y="124" text-anchor="middle" font-size="10" fill="var(--amber)">Worst case: 20 mem refs</text></g>
+      <g class="diag-node" data-node="virtio"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--surface)" stroke="var(--border-strong)"/><text x="380" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">I/O: VirtIO</text><text x="380" y="78" text-anchor="middle" font-size="10.5" fill="var(--ink)">virtio-net / virtio-blk</text><text x="380" y="102" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Shared-Memory Virtqueue</text><text x="380" y="124" text-anchor="middle" font-size="10" fill="var(--emerald)">Async Batched I/O</text></g>
+      <g class="diag-node" data-node="sriov"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="629" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">I/O: SR-IOV + IOMMU</text><text x="629" y="78" text-anchor="middle" font-size="10.5" fill="var(--ink)">1 PF + Multiple VFs</text><text x="629" y="102" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Direct PCIe VM Access</text><text x="629" y="124" text-anchor="middle" font-size="10" fill="var(--accent)">VT-d / AMD-Vi DMA Safety</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-aws-nitro',
+    unit: 'Unit 4',
+    title: 'Amazon EC2 Evolution: Legacy Xen (Dom0) vs. AWS Nitro System',
+    caption: 'Select Era 1 or Era 2 to compare the 15-30% Hypervisor Tax against Nitro PCIe ASICs.',
+    nodes: {
+      xen: { label: 'Era 1: Legacy Xen & Dom0 (2006)', detail: 'Privileged Dom0 VM ran on host CPU/RAM to emulate network & EBS storage, consuming 15-30% CPU/RAM and causing Noisy Neighbor latency.' },
+      nitro: { label: 'Era 2: AWS Nitro System (2017+)', detail: 'Eliminated Dom0; offloaded VPC, EBS, Local NVMe, and Security Root of Trust onto dedicated PCIe ASICs, freeing ~100% of host CPU/RAM.' }
+    },
+    svg: `<svg viewBox="0 0 760 185" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="xen"><rect x="16" y="18" width="352" height="148" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="192" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Era 1: Legacy Xen Hypervisor</text><rect x="36" y="58" width="312" height="36" rx="5" fill="var(--surface)"/><text x="192" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">Customer VMs (~70-85% CPU/RAM)</text><rect x="36" y="104" width="312" height="44" rx="5" fill="var(--crimson-soft)"/><text x="192" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--crimson)">Dom0 Tax (15-30% CPU/RAM)</text><text x="192" y="140" text-anchor="middle" font-size="9.5" fill="var(--ink-secondary)">Software Net/EBS Emulation · Noisy Neighbor</text></g>
+      <g class="diag-node" data-node="nitro"><rect x="392" y="18" width="352" height="148" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="568" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Era 2: Modern AWS Nitro System</text><rect x="412" y="58" width="312" height="36" rx="5" fill="var(--surface)"/><text x="568" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">EC2 / Bare Metal (~100% CPU/RAM)</text><rect x="412" y="104" width="312" height="44" rx="5" fill="var(--accent-soft)"/><text x="568" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent-ink)">4 Dedicated Nitro PCIe ASICs</text><text x="568" y="140" text-anchor="middle" font-size="9.5" fill="var(--ink-secondary)">VPC Card · EBS Card · Local NVMe · Security Chip</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-storage-tiers',
+    unit: 'Unit 5',
+    title: 'Cloud Storage Tiering Continuum (Cost vs. Retrieval Latency)',
+    caption: 'Select any storage tier to inspect minimum billable retention, latency, and use cases.',
+    nodes: {
+      hot: { label: 'Hot / Standard (0 Days)', detail: 'Millisecond latency, highest storage cost, minimal retrieval fees. For active DBs, web assets, and live analytics.' },
+      warm: { label: 'Warm / Infrequent Access (30 Days)', detail: 'Millisecond latency, lower storage cost, moderate access fee, 30-day minimum retention. For backups & DR.' },
+      cold: { label: 'Cold / Glacier (90 Days)', detail: 'Minutes-to-hours retrieval, low storage cost, 90-day minimum retention. For compliance audit trails.' },
+      deep: { label: 'Deep Archive (180 Days)', detail: '12-48 hour retrieval, ultra-low storage cost, 180-day minimum retention. For regulatory archives & tape replacement.' }
+    },
+    svg: `<svg viewBox="0 0 760 165" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="hot"><rect x="14" y="22" width="172" height="120" rx="8" fill="var(--crimson-soft)" stroke="var(--crimson)"/><text x="100" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--crimson)">Hot / Standard</text><text x="100" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Latency: ms</text><text x="100" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Min: None (0d)</text></g>
+      <g class="diag-node" data-node="warm"><rect x="200" y="22" width="172" height="120" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="286" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Warm / IA</text><text x="286" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Latency: ms</text><text x="286" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Min: 30 Days</text></g>
+      <g class="diag-node" data-node="cold"><rect x="386" y="22" width="172" height="120" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="472" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Cold / Glacier</text><text x="472" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Latency: Min-Hrs</text><text x="472" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Min: 90 Days</text></g>
+      <g class="diag-node" data-node="deep"><rect x="572" y="22" width="174" height="120" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="659" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Deep Archive</text><text x="659" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Latency: 12-48 Hrs</text><text x="659" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Min: 180 Days</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-dfs-hdfs-ceph',
+    unit: 'Unit 5',
+    title: 'Distributed File Systems: HDFS vs. CephFS Architecture',
+    caption: 'Select HDFS or CephFS to compare centralized NameNode metadata against CRUSH + BlueStore.',
+    nodes: {
+      hdfs: { label: 'HDFS (Master-Worker WORM)', detail: 'Active/Standby NameNode holds metadata in RAM; DataNodes store 128MB blocks (3s heartbeat, 10m dead, 6h report) with 3x rack-aware pipeline.' },
+      ceph: { label: 'CephFS (RADOS + CRUSH)', detail: 'Autonomous BlueStore OSDs write raw disks; Paxos MON quorum holds cluster maps; multi-active MDS serves POSIX metadata without sitting in data path.' }
+    },
+    svg: `<svg viewBox="0 0 760 180" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="hdfs"><rect x="16" y="18" width="352" height="144" rx="8" fill="var(--surface)" stroke="var(--amber)"/><text x="192" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">HDFS (Batch Big Data / WORM)</text><text x="192" y="74" text-anchor="middle" font-size="10.5" fill="var(--ink)">Active / Standby NameNode (RAM Metadata)</text><text x="192" y="98" text-anchor="middle" font-size="10.5" fill="var(--ink-secondary)">DataNodes: 128MB Blocks · 3s/10m/6h</text><text x="192" y="122" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Pipeline: Client → DN1 → DN2 → DN3</text></g>
+      <g class="diag-node" data-node="ceph"><rect x="392" y="18" width="352" height="144" rx="8" fill="var(--surface)" stroke="var(--emerald)"/><text x="568" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">CephFS (POSIX + No SPOF)</text><text x="568" y="74" text-anchor="middle" font-size="10.5" fill="var(--ink)">BlueStore OSDs + Paxos MONs + Multi-MDS</text><text x="568" y="98" text-anchor="middle" font-size="10.5" fill="var(--ink-secondary)">CRUSH(ObjectID, ClusterMap) Placement</text><text x="568" y="122" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Supports Random Writes &amp; POSIX Mount</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-object-arch',
+    unit: 'Unit 5',
+    title: 'Cloud Object Storage: Amazon S3, OpenStack Swift & Ceph RGW',
+    caption: 'Select any object storage architecture to inspect its request routing and consistency.',
+    nodes: {
+      s3: { label: 'Amazon S3', detail: 'Global bucket namespace, flat keys with / prefixes, Strong Read-After-Write Consistency, Multipart Upload (>100MB / >5GB), automated lifecycle.' },
+      swift: { label: 'OpenStack Swift', detail: 'Proxy Server validates Keystone tokens and queries The Ring to route to Account (SQLite), Container (SQLite), and Object (XFS+xattr) servers.' },
+      rgw: { label: 'Ceph RADOS Gateway (RGW)', detail: 'HTTP front door atop librados offering drop-in dual S3 + Swift API compatibility and Active-Active multi-site async replication.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="s3"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="131" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Amazon S3</text><text x="131" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">Strong Read-After-Write</text><text x="131" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Multipart (&gt;100MB / &gt;5GB)</text><text x="131" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">11 Nines Durability</text></g>
+      <g class="diag-node" data-node="swift"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--surface)" stroke="var(--border-strong)"/><text x="380" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">OpenStack Swift</text><text x="380" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">Proxy Server → The Ring</text><text x="380" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Account &amp; Container (SQLite)</text><text x="380" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Object (XFS + xattr)</text></g>
+      <g class="diag-node" data-node="rgw"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="629" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Ceph RGW</text><text x="629" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">Dual S3 + Swift API</text><text x="629" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Built on librados</text><text x="629" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Active-Active Zone Groups</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-crypto-nacl',
+    unit: 'Unit 5',
+    title: 'In-Transit Encryption Layers & VPC Isolation (NACL vs. Security Group)',
+    caption: 'Select any security layer to inspect OSI level, statefulness, and rule evaluation.',
+    nodes: {
+      enc: { label: 'In-Transit Encryption (L2 / L3 / L4-7)', detail: 'MACsec (802.1AE) at L2 on Direct Connect fiber; IPSec VPN (ESP) at L3 site-to-site; TLS 1.2/1.3 at L4/L7 for HTTPS/APIs.' },
+      nacl: { label: 'Network ACL (Subnet Boundary)', detail: 'Stateless firewall (return traffic must be explicitly allowed); supports explicit Allow & Deny rules evaluated numerically top-down.' },
+      sg: { label: 'Security Group (Instance / ENI)', detail: 'Stateful firewall (return traffic auto-allowed); Allow rules only (rest implicitly denied), evaluated collectively.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="enc"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="131" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Encryption In-Transit</text><text x="131" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">TLS 1.2/1.3 (L4/L7)</text><text x="131" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">IPSec VPN (L3) · MACsec (L2)</text><text x="131" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Stops Eavesdropping &amp; MITM</text></g>
+      <g class="diag-node" data-node="nacl"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="380" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Network ACL (Subnet)</text><text x="380" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">Stateless Inspection</text><text x="380" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Explicit Allow + Deny Rules</text><text x="380" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Top-Down Numerical Order</text></g>
+      <g class="diag-node" data-node="sg"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="629" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Security Group (ENI)</text><text x="629" y="76" text-anchor="middle" font-size="10" fill="var(--ink)">Stateful (Auto Return)</text><text x="629" y="98" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Allow Rules Only</text><text x="629" y="120" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Evaluated Collectively</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-shared-resp',
+    unit: 'Unit 5',
+    title: 'Shared Responsibility Model & Privacy Preservation',
+    caption: 'Select Customer, Provider, or Privacy Techniques to inspect compliance duties.',
+    nodes: {
+      cust: { label: 'Customer ("Security IN the Cloud")', detail: 'Owns data governance, IAM, GDPR/HIPAA compliance, plus OS/firewalls in IaaS or app code in PaaS.' },
+      csp: { label: 'Provider ("Security OF the Cloud")', detail: 'Secures physical datacenters, hardware, hypervisors, host networking, and managed PaaS/SaaS platforms.' },
+      priv: { label: 'Privacy Preservation (M-T-D)', detail: 'Data Masking (**** 1234), Tokenization (Vault-mapped tokens), and Differential Privacy (calibrated statistical noise).' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="cust"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="131" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Customer Duty</text><text x="131" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Data · IAM · Encryption</text><text x="131" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">OS/FW (IaaS) · Code (PaaS)</text></g>
+      <g class="diag-node" data-node="csp"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="380" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Cloud Provider Duty</text><text x="380" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Physical DC · Hardware</text><text x="380" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Hypervisor · Host Network</text></g>
+      <g class="diag-node" data-node="priv"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="629" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Privacy Techniques</text><text x="629" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Masking · Tokenization</text><text x="629" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Differential Privacy (Noise)</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-finops-obs',
+    unit: 'Unit 5',
+    title: 'Observability Pillars & FinOps Purchasing Models',
+    caption: 'Select Observability, Purchasing Models, or Cost Levers to inspect tools and savings.',
+    nodes: {
+      obs: { label: '3 Pillars of Observability', detail: 'Metrics (CloudWatch, Prometheus), Logs (OpenSearch, Loki), and Distributed Traces (AWS X-Ray, Jaeger, OpenTelemetry).' },
+      buy: { label: 'Compute Purchasing Models', detail: 'On-Demand (flexible, highest rate), Reserved/Savings Plans (1-3 yr commit, up to 72% off), Spot Instances (up to 90% off, 2-min notice).' },
+      opt: { label: 'FinOps Optimization Levers', detail: 'Rightsizing (c5.2xlarge→c5.large), S3 Lifecycle transitions, Zombie cleanup (unattached EBS/EIPs), and intra-region VPC Endpoints.' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="obs"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="131" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">Observability (M-L-T)</text><text x="131" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Metrics · Logs · Traces</text><text x="131" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">OpenTelemetry · Prometheus</text></g>
+      <g class="diag-node" data-node="buy"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="380" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">Purchasing Models</text><text x="380" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">On-Demand · Reserved (72%)</text><text x="380" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Spot VMs (90%, 2-min notice)</text></g>
+      <g class="diag-node" data-node="opt"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--amber-soft)" stroke="var(--amber)"/><text x="629" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">FinOps Cost Levers</text><text x="629" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Rightsizing · Lifecycle</text><text x="629" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Zombie Cleanup · VPC Endpoints</text></g>
+    </svg>`
+  },
+  {
+    id: 'diag-12factor',
+    unit: 'Unit 5',
+    title: 'Twelve-Factor App Groups & Cloud-Native Case Studies',
+    caption: 'Select any group or case study to inspect cloud-native design principles.',
+    nodes: {
+      setup: { label: 'Factors 1-4 (Setup & Config)', detail: 'Codebase (1 repo), Dependencies (explicit), Config (env vars, never in code), Backing Services (attached swappable resources).' },
+      run: { label: 'Factors 5-8 (Build & Stateless Run)', detail: 'Build/Release/Run separation, Stateless Processes, Port Binding, Horizontal Concurrency.' },
+      ops: { label: 'Factors 9-12 & Netflix/Spotify', detail: 'Disposability, Dev/Prod Parity, Logs as stdout streams, Admin Processes. Netflix (Chaos Monkey/Kong, Open Connect) & Spotify (BigQuery, GKE).' }
+    },
+    svg: `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg">
+      <g class="diag-node" data-node="setup"><rect x="14" y="20" width="234" height="135" rx="8" fill="var(--surface)" stroke="var(--border-strong)"/><text x="131" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">1-4: Setup &amp; Config</text><text x="131" y="78" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Codebase · Deps · Env Config</text><text x="131" y="100" text-anchor="middle" font-size="10" fill="var(--ink-muted)">Swappable Backing Services</text></g>
+      <g class="diag-node" data-node="run"><rect x="263" y="20" width="234" height="135" rx="8" fill="var(--accent-soft)" stroke="var(--accent)"/><text x="380" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent-ink)">5-8: Stateless Execution</text><text x="380" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Build/Release/Run · Stateless</text><text x="380" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Port Binding · Concurrency</text></g>
+      <g class="diag-node" data-node="ops"><rect x="512" y="20" width="234" height="135" rx="8" fill="var(--emerald-soft)" stroke="var(--emerald)"/><text x="629" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">9-12 &amp; Case Studies</text><text x="629" y="78" text-anchor="middle" font-size="10" fill="var(--ink)">Disposability · Parity · Logs</text><text x="629" y="100" text-anchor="middle" font-size="10" fill="var(--ink-secondary)">Netflix (Chaos) · Spotify (GKE)</text></g>
+    </svg>`
   }
 ];
 

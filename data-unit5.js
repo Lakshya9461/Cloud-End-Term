@@ -11,6 +11,7 @@ window.CLOUD_DATA.unit5 = {
   topics: [
     {
       id: 'u5-m1-staas-sla',
+      diagramId: 'diag-storage-tiers',
       eli5: '<strong>Durability</strong> means your toy will NEVER get lost (11 nines = 99.999999999% safe!). <strong>Availability</strong> means the toy chest is unlocked right now when you want to play. <strong>Storage Tiers</strong> let you pay cheap rent for toys you only open once a year (Glacier / Deep Archive).',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Cloud+Storage+STaaS+Durability+vs+Availability+Storage+Tiers+Hot+Cold+Glacier+SLA' },
@@ -128,6 +129,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m3-dfs',
+      diagramId: 'diag-dfs-hdfs-ceph',
       eli5: 'When a file is way too big for one hard drive, <strong>HDFS</strong> chops it into 128 MB chunks, saves 3 copies on different racks so nothing is lost, and sends the math problem straight to the computer holding the chunk. <strong>CephFS</strong> does this too, but without needing one single boss computer (NameNode) to remember every chunk.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=HDFS+Architecture+NameNode+DataNode+Replication+vs+CephFS+RADOS' },
@@ -186,6 +188,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m4-object-storage',
+      diagramId: 'diag-object-arch',
       eli5: '<strong>Amazon S3</strong> is like an endless magic bucket on the Internet where you drop files with name tags. If a file is huge (over 100 MB), <strong>Multipart Upload</strong> chops it into smaller pieces and sends them all at the same time so it finishes fast.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Amazon+S3+Architecture+Multipart+Upload+OpenStack+Swift+Ceph+RGW' },
@@ -303,6 +306,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m6-crypto-network',
+      diagramId: 'diag-crypto-nacl',
       eli5: 'To stop spies from reading your secrets on the Internet, <strong>TLS</strong> locks your browser messages, <strong>IPSec VPN</strong> builds a secret underground tunnel between offices, and <strong>MACsec</strong> locks private fiber wires. Inside your cloud house, <strong>Security Groups</strong> are smart guards who remember who left, while <strong>NACLs</strong> check IDs both ways at the gate.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=TLS+vs+IPSec+VPN+vs+MACsec+Security+Groups+vs+Network+ACLs+AWS+VPC' },
@@ -367,6 +371,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m7-governance',
+      diagramId: 'diag-shared-resp',
       eli5: 'Renting a cloud computer is like renting an apartment: the landlord locks the building doors and fixes the roof (<strong>Provider</strong>), while YOU must lock your own door and protect your diary inside (<strong>Customer</strong>). And privacy tricks like <strong>Masking</strong> hide credit card numbers with stars (<code>****</code>).',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Cloud+Shared+Responsibility+Model+GDPR+HIPAA+Data+Masking+Tokenization+Differential+Privacy' },
@@ -468,6 +473,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m9-finops',
+      diagramId: 'diag-finops-obs',
       eli5: '<strong>Observability</strong> is having a speedometer (Metrics), a flight diary (Logs), and a GPS trip map (Traces) for your cloud app. And <strong>FinOps</strong> is turning off unused lights (Zombie EBS drives) and buying 1-year passes (Reserved, 72% off) or last-minute empty seats (Spot, 90% off) to save money.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Cloud+Observability+Metrics+Logs+Traces+FinOps+Reserved+vs+Spot+Instances' },
@@ -521,6 +527,7 @@ window.CLOUD_DATA.unit5 = {
     },
     {
       id: 'u5-m10-cloud-native',
+      diagramId: 'diag-12factor',
       eli5: 'The <strong>Twelve-Factor App</strong> is a 12-rule checklist for building cloud apps that never get stuck on one computer, like never writing secret passwords inside code, not saving files on the local desk, and shutting down cleanly in seconds. <strong>Netflix</strong> even breaks its own servers on purpose (Chaos Monkey) to prove its app won\'t crash!',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=12+Factor+App+Methodology+Cloud+Native+Netflix+Chaos+Monkey+Spotify+GCP' },

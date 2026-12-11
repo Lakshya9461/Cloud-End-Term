@@ -75,6 +75,7 @@ window.CLOUD_DATA.unit4 = {
     },
     {
       id: 'u4-m1-mem-io',
+      diagramId: 'diag-mem-io-virt',
       eli5: 'Every virtual computer thinks its toy box starts at shelf #1, so the Hypervisor keeps a secret map showing which real shelf each kid actually gets (<strong>EPT/NPT</strong>). For sharing printers and Wi-Fi (<strong>I/O</strong>), they either pass notes slowly (Emulation), drop notes in a fast shared basket (<strong>VirtIO</strong>), or get their own private lane (<strong>SR-IOV</strong>).',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=Memory+Virtualization+Shadow+Page+Tables+EPT+NPT+VirtIO+SR-IOV+IOMMU' },
@@ -421,6 +422,7 @@ window.CLOUD_DATA.unit4 = {
     },
     {
       id: 'u4-m7-aws-nitro',
+      diagramId: 'diag-aws-nitro',
       eli5: 'At first, AWS had a helper program (<strong>Dom0</strong>) on the main computer brain that ate 15-30% of the power just to run cables and disks (the <strong>Hypervisor Tax</strong>). With <strong>AWS Nitro</strong>, AWS plugged in special helper chips (Nitro Cards) to do all the boring cable/disk work, giving customers almost 100% of the main brain.',
       links: [
         { lang: 'English', label: 'Watch Video (English)', url: 'https://www.youtube.com/results?search_query=AWS+Nitro+System+vs+Legacy+Xen+Hypervisor+Dom0+Hypervisor+Tax' },
