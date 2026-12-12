@@ -47,6 +47,7 @@
     world: safeGet(STORAGE_KEYS.WORLD, 'swiss'),
     lang: safeGet(STORAGE_KEYS.LANG, 'hinglish'), // 'hinglish' | 'en'
     slideMode: safeGet(STORAGE_KEYS.SLIDE_MODE, 'true') !== 'false',
+    presentMode: false,
     slideIdx: { unit3: 0, unit4: 0, unit5: 0 },
     slideTab: 'concept', // 'concept' | 'tech' | 'memory' | 'exam'
     done: new Set(Array.isArray(safeJson(STORAGE_KEYS.DONE, [])) ? safeJson(STORAGE_KEYS.DONE, []) : []),
@@ -122,6 +123,7 @@
     }
 
     document.body.classList.toggle('quick-rev', state.quickRev);
+    document.body.classList.toggle('present-mode', state.presentMode);
     $('#modeRevBtn').classList.toggle('active', state.quickRev);
     $('#modeRevBtn').setAttribute('aria-pressed', String(state.quickRev));
 
@@ -569,14 +571,30 @@
       return `<button class="slide-dot ${activeCls} ${doneCls}" data-slide-go="${i}" title="${i + 1}. ${shortTitle}">${i + 1}</button>`;
     }).join('');
 
+    const pctDone = Math.round(((idx + 1) / topics.length) * 100);
+    const presentBarHtml = state.presentMode ? `
+      <div class="present-bar">
+        <div class="present-units">
+          ${UNITS.map((u) => `<button class="pill-toggle ${u.id === unit.id ? 'active' : ''}" data-present-unit="${u.id}">${u.number}</button>`).join('')}
+        </div>
+        <div class="present-actions">
+          <button class="pill-toggle ${state.lang === 'hinglish' ? 'active' : ''}" data-present-lang="1">${state.lang === 'hinglish' ? 'Hinglish' : 'English'}</button>
+          <button class="pill-toggle" data-present-theme="1" title="Toggle light/dark">${state.theme === 'dark' ? '&#9788;' : '&#9790;'}</button>
+          <button class="pill-toggle" id="exitPresentBtn">${t('✕ Exit Slideshow', '✕ Band Karo')} (Esc)</button>
+        </div>
+      </div>
+    ` : '';
+
     return `
-      <section class="slide-deck" id="${topic.id}" aria-label="Topic Slide ${idx + 1} of ${topics.length}">
+      <section class="slide-deck ${state.presentMode ? 'is-present' : ''}" id="${topic.id}" aria-label="Topic Slide ${idx + 1} of ${topics.length}">
+        ${presentBarHtml}
         <div class="slide-topbar">
           <div class="slide-counter-group">
             <span class="slide-counter">Slide ${idx + 1} / ${topics.length}</span>
             <div class="slide-dots" role="tablist" aria-label="Jump to slide">${dotsHtml}</div>
           </div>
           <div class="slide-top-actions">
+            ${state.presentMode ? '' : `<button class="pill-toggle" id="togglePresentBtn" title="Fullscreen Slideshow Mode">&#9654; ${t('Slideshow', 'Slideshow')}</button>`}
             <button class="complete-check ${isDone ? 'checked' : ''}" data-toggle-done="${topic.id}">
               ${isDone ? t('&#10003; Completed', '&#10003; Ho Gaya') : t('Mark Complete', 'Done Mark Karo')}
             </button>
@@ -621,14 +639,17 @@
         </div>
 
         <div class="slide-footer">
-          <button class="btn" data-slide-nav="-1" ${idx === 0 ? 'disabled' : ''}>
+          <button class="btn" data-slide-nav="-1" ${idx === 0 && unit.id === 'unit3' ? 'disabled' : ''}>
             &larr; ${t('Prev Slide', 'Pichla Slide')}
           </button>
-          <span class="slide-kbd-hint hide-sm">${t('Keys: ← → slides · 1–4 tabs', 'Shortcuts: ← → slides · 1–4 tabs')}</span>
+          <span class="slide-kbd-hint hide-sm">${t('Keys: ← → / Space slides · 1–4 tabs · Esc exit', 'Shortcuts: ← → / Space slides · 1–4 tabs')}</span>
           ${idx < maxIdx
             ? `<button class="btn btn-primary" data-slide-nav="1">${t('Next Slide', 'Agla Slide')} &rarr;</button>`
             : `<button class="btn btn-primary" data-view="${nextUnit.view}">${nextUnit.label}</button>`
           }
+        </div>
+        <div class="slide-progress-track" aria-hidden="true">
+          <div class="slide-progress-fill" style="width:${pctDone}%"></div>
         </div>
       </section>
     `;
@@ -656,6 +677,9 @@
         <div class="mode-toolbar">
           <button class="pill-toggle ${state.slideMode ? 'active' : ''}" id="toggleSlideModeBtn">
             ${state.slideMode ? t('Slide Mode: ON (1/Screen)', 'Slide Mode: ON (1 Topic/Screen)') : t('Slide Mode: OFF (Scroll All)', 'Slide Mode: OFF (Scroll All)')}
+          </button>
+          <button class="pill-toggle" id="togglePresentBtn">
+            &#9654; ${t('Start Slideshow', 'Slideshow Chalao')}
           </button>
           <button class="pill-toggle ${state.highYieldOnly ? 'active' : ''}" id="toggleHighYieldBtn">
             ${state.highYieldOnly ? t('High-Yield Only', 'Sirf High-Yield') : t('Filter: High-Yield', 'Filter: High-Yield')}
@@ -1059,12 +1083,62 @@
         const delta = Number(slideNavBtn.dataset.slideNav);
         const unitObj = D[state.view];
         const list = state.highYieldOnly ? unitObj.topics.filter((tp) => tp.highYield) : unitObj.topics;
-        const next = Math.max(0, Math.min((state.slideIdx[state.view] || 0) + delta, list.length - 1));
+        const cur = state.slideIdx[state.view] || 0;
+        if (delta < 0 && cur === 0) {
+          const prevUnitId = state.view === 'unit5' ? 'unit4' : state.view === 'unit4' ? 'unit3' : null;
+          if (prevUnitId) {
+            const pList = state.highYieldOnly ? D[prevUnitId].topics.filter((tp) => tp.highYield) : D[prevUnitId].topics;
+            state.slideIdx[prevUnitId] = Math.max(0, pList.length - 1);
+            navigateTo(prevUnitId);
+          }
+          return;
+        }
+        const next = Math.max(0, Math.min(cur + delta, list.length - 1));
         state.slideIdx[state.view] = next;
         renderSidebar();
         renderMain();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+      return;
+    }
+
+    if (e.target.closest('#togglePresentBtn')) {
+      state.slideMode = true;
+      state.presentMode = true;
+      safeSet(STORAGE_KEYS.SLIDE_MODE, 'true');
+      applyModes();
+      renderSidebar();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+
+    if (e.target.closest('#exitPresentBtn')) {
+      state.presentMode = false;
+      applyModes();
+      renderMain();
+      return;
+    }
+
+    const presentUnitBtn = e.target.closest('[data-present-unit]');
+    if (presentUnitBtn) {
+      navigateTo(presentUnitBtn.dataset.presentUnit);
+      return;
+    }
+
+    if (e.target.closest('[data-present-lang]')) {
+      state.lang = state.lang === 'hinglish' ? 'en' : 'hinglish';
+      safeSet(STORAGE_KEYS.LANG, state.lang);
+      applyModes();
+      renderMain();
+      return;
+    }
+
+    if (e.target.closest('[data-present-theme]')) {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      safeSet(STORAGE_KEYS.THEME, state.theme);
+      applyModes();
+      renderMain();
       return;
     }
 
@@ -1392,6 +1466,12 @@
       e.preventDefault();
       $('#globalSearch').focus();
     } else if (e.key === 'Escape') {
+      if (state.presentMode) {
+        state.presentMode = false;
+        applyModes();
+        renderMain();
+        return;
+      }
       $('#searchResults').classList.remove('open');
       $('#themeDropdown')?.classList.remove('open');
       $('#themeMenuBtn')?.setAttribute('aria-expanded', 'false');
@@ -1413,9 +1493,17 @@
       (state.view === 'unit3' || state.view === 'unit4' || state.view === 'unit5') &&
       !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
     ) {
-      if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowRight' || (state.presentMode && e.key === ' ')) {
         e.preventDefault();
-        $('[data-slide-nav="1"]')?.click();
+        const nextBtn = $('[data-slide-nav="1"]');
+        if (nextBtn) nextBtn.click();
+        else if (state.presentMode) {
+          const nextUnitId = state.view === 'unit3' ? 'unit4' : state.view === 'unit4' ? 'unit5' : null;
+          if (nextUnitId) {
+            state.slideIdx[nextUnitId] = 0;
+            navigateTo(nextUnitId);
+          }
+        }
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         $('[data-slide-nav="-1"]')?.click();

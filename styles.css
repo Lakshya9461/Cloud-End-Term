@@ -1440,11 +1440,14 @@ body.quick-rev .prose-long {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: 1.05rem 1.25rem;
+  padding: 0.95rem 1.2rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  min-height: calc(100vh - 185px);
+  gap: 0.7rem;
+  height: calc(100vh - 158px);
+  min-height: 520px;
+  position: relative;
+  overflow: hidden;
 }
 
 .slide-topbar {
@@ -1589,9 +1592,9 @@ body.quick-rev .prose-long {
 }
 
 .slide-stage {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
-  max-height: 46vh;
   padding-right: 0.25rem;
   display: flex;
   flex-direction: column;
@@ -1637,10 +1640,79 @@ body.quick-rev .prose-long {
   color: var(--text-muted);
 }
 
+.slide-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--border);
+}
+.slide-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.22s ease;
+}
+
+/* Full-Viewport Slideshow / Present Mode */
+body.present-mode {
+  overflow: hidden;
+}
+body.present-mode .topbar,
+body.present-mode .sidebar,
+body.present-mode .sidebar-backdrop,
+body.present-mode .reading-progress-track,
+body.present-mode .page-header.slide-mode-header,
+body.present-mode .mobile-fab {
+  display: none !important;
+}
+body.present-mode .app-shell {
+  padding-top: 0;
+  display: block;
+}
+body.present-mode .main-content {
+  margin-left: 0;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  height: 100vh;
+}
+.slide-deck.is-present {
+  height: calc(100vh - 1.7rem);
+  min-height: 0;
+  box-shadow: var(--shadow-md);
+}
+.present-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--border);
+}
+.present-units,
+.present-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 900px) {
-  .slide-deck {
-    padding: 0.85rem 0.85rem;
-    min-height: auto;
+  body.present-mode {
+    overflow: auto;
+  }
+  body.present-mode .main-content {
+    height: auto;
+    min-height: 100vh;
+    padding: 0.6rem;
+  }
+  .slide-deck,
+  .slide-deck.is-present {
+    padding: 0.85rem 0.85rem 1rem;
+    height: auto;
+    min-height: calc(100vh - 1.2rem);
   }
   .slide-quick-grid {
     grid-template-columns: 1fr;
