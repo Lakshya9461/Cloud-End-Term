@@ -16,7 +16,9 @@
     HIDE_ANS: 'cloud_atlas_hide_ans_v1',
     WORLD: 'cloud_atlas_world_v1',
     SUBJ_SCORE: 'cloud_atlas_subj_score_v1',
-    MOCK_ANS: 'cloud_atlas_mock_ans_v1'
+    MOCK_ANS: 'cloud_atlas_mock_ans_v1',
+    LANG: 'cloud_atlas_lang_v1',
+    SLIDE_MODE: 'cloud_atlas_slide_v1'
   };
 
   function safeGet(key, fallback) {
@@ -43,6 +45,10 @@
     hideAns: safeGet(STORAGE_KEYS.HIDE_ANS, 'false') === 'true',
     theme: safeGet(STORAGE_KEYS.THEME, 'light'),
     world: safeGet(STORAGE_KEYS.WORLD, 'swiss'),
+    lang: safeGet(STORAGE_KEYS.LANG, 'hinglish'), // 'hinglish' | 'en'
+    slideMode: safeGet(STORAGE_KEYS.SLIDE_MODE, 'true') !== 'false',
+    slideIdx: { unit3: 0, unit4: 0, unit5: 0 },
+    slideTab: 'concept', // 'concept' | 'tech' | 'memory' | 'exam'
     done: new Set(Array.isArray(safeJson(STORAGE_KEYS.DONE, [])) ? safeJson(STORAGE_KEYS.DONE, []) : []),
     quizCorrect: 0,
     quizTotal: 0,
@@ -66,6 +72,29 @@
 
   const WORLD_LABELS = { swiss: 'Swiss', tokyo: 'Tokyo', blueprint: 'Blueprint', midnight: 'Midnight' };
 
+  function t(enText, hiText) {
+    return state.lang === 'hinglish' ? hiText : enText;
+  }
+
+  function getUnitContent(unit) {
+    const hi = state.lang === 'hinglish' ? D.hinglish?.units?.[unit.id] : null;
+    if (!hi) return unit;
+    return { ...unit, title: hi.title || unit.title, overview: hi.overview || unit.overview };
+  }
+
+  function getTopicContent(topic) {
+    const hi = state.lang === 'hinglish' ? D.hinglish?.topics?.[topic.id] : null;
+    if (!hi) return topic;
+    return {
+      ...topic,
+      eli5: hi.eli5 || topic.eli5,
+      beginner: hi.beginner || topic.beginner,
+      analogy: hi.analogy || topic.analogy,
+      memoryTrick: hi.memoryTrick || topic.memoryTrick,
+      mistakes: hi.mistakes || topic.mistakes
+    };
+  }
+
   /* ---------- Theme & Mode Sync ---------- */
   function applyModes() {
     document.documentElement.setAttribute('data-theme', state.theme);
@@ -83,6 +112,14 @@
     $('#modeDepthBtn').title = state.depth === 'beginner' ? 'Beginner view active - switch to Detailed view' : 'Detailed view active - switch to Beginner view';
     $('#modeDepthBtn').classList.toggle('active', state.depth === 'beginner');
     $('#modeDepthBtn').setAttribute('aria-pressed', String(state.depth === 'beginner'));
+
+    const langBtn = $('#modeLangBtn');
+    const langLbl = $('#modeLangLabel');
+    if (langBtn && langLbl) {
+      langLbl.textContent = state.lang === 'hinglish' ? 'Hinglish' : 'English';
+      langBtn.classList.toggle('active', state.lang === 'hinglish');
+      langBtn.setAttribute('aria-pressed', String(state.lang === 'hinglish'));
+    }
 
     document.body.classList.toggle('quick-rev', state.quickRev);
     $('#modeRevBtn').classList.toggle('active', state.quickRev);
@@ -156,11 +193,14 @@
         const active = state.view === item.id ? 'active' : '';
         let subHtml = '';
         if (item.unit && state.view === item.id) {
+          const curTopics = state.highYieldOnly ? item.unit.topics.filter((tp) => tp.highYield) : item.unit.topics;
+          const activeTopic = state.slideMode ? curTopics[state.slideIdx[item.id] || 0] : null;
           subHtml = `<div class="nav-sublist">${item.unit.topics
-            .map((t) => {
-              const isDone = state.done.has(t.id) ? 'done' : '';
-              const short = t.title.replace(/^\d+\.\s*/, '').slice(0, 34);
-              return `<button class="nav-subbtn ${isDone}" data-scroll="${t.id}"><span>${short}</span><span class="nav-dot"></span></button>`;
+            .map((tp) => {
+              const isDone = state.done.has(tp.id) ? 'done' : '';
+              const isCur = activeTopic && activeTopic.id === tp.id ? 'current-slide' : '';
+              const short = tp.title.replace(/^\d+\.\s*/, '').slice(0, 34);
+              return `<button class="nav-subbtn ${isDone} ${isCur}" data-scroll="${tp.id}"><span>${short}</span><span class="nav-dot"></span></button>`;
             })
             .join('')}</div>`;
         }
@@ -179,13 +219,27 @@
     state.view = viewId;
     if (viewId === 'cases') state.subjMode = 'cases';
     else if (viewId === 'mock-test' && state.subjMode === 'cases') state.subjMode = 'subjective';
+
+    if (scrollTopicId && (viewId === 'unit3' || viewId === 'unit4' || viewId === 'unit5')) {
+      const unitObj = D[viewId];
+      if (unitObj) {
+        let list = state.highYieldOnly ? unitObj.topics.filter((tp) => tp.highYield) : unitObj.topics;
+        let idx = list.findIndex((tp) => tp.id === scrollTopicId);
+        if (idx === -1 && state.highYieldOnly) {
+          state.highYieldOnly = false;
+          idx = unitObj.topics.findIndex((tp) => tp.id === scrollTopicId);
+        }
+        if (idx >= 0) state.slideIdx[viewId] = idx;
+      }
+    }
+
     if (updateHash) {
       const newHash = scrollTopicId ? `#${viewId}/${scrollTopicId}` : `#${viewId}`;
       if (location.hash !== newHash) history.pushState(null, '', newHash);
     }
     renderSidebar();
     renderMain();
-    if (scrollTopicId) {
+    if (scrollTopicId && !state.slideMode) {
       requestAnimationFrame(() => {
         const el = document.getElementById(scrollTopicId);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -215,7 +269,8 @@
   }
 
   /* ---------- Topic Block Renderer ---------- */
-  function renderTopic(topic) {
+  function renderTopic(rawTopic) {
+    const topic = getTopicContent(rawTopic);
     const isDone = state.done.has(topic.id);
     const yieldClass = topic.highYield ? 'high-yield' : '';
     const detailsOpen = state.depth === 'detailed' ? 'open' : '';
@@ -237,7 +292,7 @@
         </div>
 
         <div class="callout eli5">
-          <div class="callout-label">Explain Like I'm 5 (ELI5)</div>
+          <div class="callout-label">${t("Explain Like I'm 5 (ELI5)", "Asaan Bhasha (ELI5)")}</div>
           <div>${topic.eli5 || ''}</div>
         </div>
 
@@ -268,12 +323,12 @@
         ${topic.diagramId ? renderDiagramBox(topic.diagramId) : ''}
 
         <div class="callout memory">
-          <div class="callout-label">How to Remember This (Mnemonic &amp; Shortcuts)</div>
+          <div class="callout-label">${t("How to Remember This (Mnemonic &amp; Shortcuts)", "Yaad Rakhne ki Trick (Mnemonic &amp; Shortcuts)")}</div>
           <div>${topic.memoryTrick}</div>
         </div>
 
         <div class="callout mistake">
-          <div class="callout-label">Common Exam Mistake to Avoid</div>
+          <div class="callout-label">${t("Common Exam Mistake to Avoid", "Exam Mein Yeh Galti Mat Karna")}</div>
           <div>${topic.mistakes}</div>
         </div>
 
@@ -434,29 +489,187 @@
     `;
   }
 
-  function renderUnit(unit) {
-    const topics = state.highYieldOnly ? unit.topics.filter((t) => t.highYield) : unit.topics;
+  function renderSlideDeck(unit, topics) {
+    if (!topics.length) {
+      return `<div class="slide-deck"><p class="prose-long">${t('No topics match this filter.', 'Is filter mein koi topic nahi hai.')}</p></div>`;
+    }
+    const maxIdx = topics.length - 1;
+    const idx = Math.max(0, Math.min(state.slideIdx[unit.id] || 0, maxIdx));
+    state.slideIdx[unit.id] = idx;
+    const topic = getTopicContent(topics[idx]);
+    const isDone = state.done.has(topic.id);
+    const hideClass = state.hideAns ? 'hidden-ans' : '';
     const nextUnit = unit.id === 'unit3'
-      ? { view: 'unit4', label: 'Next: Unit 4 - Virtualization & Cloud-Native →' }
+      ? { view: 'unit4', label: t('Next Unit: Unit 4 →', 'Agla Unit: Unit 4 →') }
       : unit.id === 'unit4'
-        ? { view: 'unit5', label: 'Next: Unit 5 - Storage, Security & Apps →' }
-        : { view: 'mock-test', label: 'Practice: Subjective Mock Paper →' };
+        ? { view: 'unit5', label: t('Next Unit: Unit 5 →', 'Agla Unit: Unit 5 →') }
+        : { view: 'mock-test', label: t('Practice: Mock Paper →', 'Practice: Mock Paper →') };
+
+    const tab = state.slideTab || 'concept';
+
+    let tabBody = '';
+    if (tab === 'concept') {
+      tabBody = `
+        <p class="prose-long">${topic.beginner}</p>
+        <div class="callout analogy">
+          <div class="callout-label">${t('Real-World Analogy', 'Real-World Example / Analogy')}</div>
+          <div>${topic.analogy}</div>
+        </div>
+        ${topic.links && topic.links.length ? `
+          <div class="resource-links">
+            <span class="resource-links-label">${t('Learn More:', 'Video &amp; Docs:')}</span>
+            ${topic.links.map((l) => `<a class="res-pill" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label} &#8599;</a>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    } else if (tab === 'tech') {
+      tabBody = `
+        <div class="slide-tech-body">${topic.technical}</div>
+        ${topic.diagramId ? renderDiagramBox(topic.diagramId) : ''}
+      `;
+    } else if (tab === 'memory') {
+      tabBody = `
+        <div class="callout memory">
+          <div class="callout-label">${t('How to Remember This (Mnemonic &amp; Shortcuts)', 'Yaad Rakhne ki Trick (Mnemonic &amp; Shortcuts)')}</div>
+          <div>${topic.memoryTrick}</div>
+        </div>
+        <div class="callout mistake">
+          <div class="callout-label">${t('Common Exam Mistake to Avoid', 'Exam Mein Yeh Galti Mat Karna')}</div>
+          <div>${topic.mistakes}</div>
+        </div>
+      `;
+    } else {
+      tabBody = `
+        <div class="exam-drawer" data-exam-box="${topic.id}" style="margin-top:0;">
+          <div class="exam-drawer-bar">
+            <div class="exam-tabs">
+              <button class="exam-tab active" data-etab="twoMark">2-Mark</button>
+              <button class="exam-tab" data-etab="fiveMark">5-Mark</button>
+              <button class="exam-tab" data-etab="tenMark">10-Mark</button>
+            </div>
+            <button class="btn" data-toggle-single-ans="${topic.id}" style="padding:0.25rem 0.6rem;font-size:0.75rem;">
+              ${t('Reveal / Blur', 'Chhupao / Dikhao')}
+            </button>
+          </div>
+          <div class="exam-body ${hideClass}">
+            <div class="exam-answer-content" data-econtent="${topic.id}">${topic.exam.twoMark}</div>
+            <div class="exam-keywords">
+              ${topic.exam.keywords.map((k) => `<span class="kw-chip">${k}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        ${topic.mcq ? `<div class="slide-mcq-wrap">${renderInlineMCQ(topic.id, topic.mcq)}</div>` : ''}
+      `;
+    }
+
+    const dotsHtml = topics.map((tp, i) => {
+      const activeCls = i === idx ? 'active' : '';
+      const doneCls = state.done.has(tp.id) ? 'done' : '';
+      const shortTitle = tp.title.replace(/^\d+\.\s*/, '');
+      return `<button class="slide-dot ${activeCls} ${doneCls}" data-slide-go="${i}" title="${i + 1}. ${shortTitle}">${i + 1}</button>`;
+    }).join('');
+
     return `
-      <header class="page-header">
-        <h1 class="page-title">${unit.number}: ${unit.title}</h1>
-        <p class="page-lead">${unit.overview}</p>
-        <div class="mode-toolbar">
-          <button class="pill-toggle ${state.highYieldOnly ? 'active' : ''}" id="toggleHighYieldBtn">
-            ${state.highYieldOnly ? 'Showing High-Yield Only' : 'Filter: High-Yield Exam Topics'}
+      <section class="slide-deck" id="${topic.id}" aria-label="Topic Slide ${idx + 1} of ${topics.length}">
+        <div class="slide-topbar">
+          <div class="slide-counter-group">
+            <span class="slide-counter">Slide ${idx + 1} / ${topics.length}</span>
+            <div class="slide-dots" role="tablist" aria-label="Jump to slide">${dotsHtml}</div>
+          </div>
+          <div class="slide-top-actions">
+            <button class="complete-check ${isDone ? 'checked' : ''}" data-toggle-done="${topic.id}">
+              ${isDone ? t('&#10003; Completed', '&#10003; Ho Gaya') : t('Mark Complete', 'Done Mark Karo')}
+            </button>
+          </div>
+        </div>
+
+        <div class="slide-hero">
+          <div class="topic-tags" style="margin-bottom:0.35rem;">
+            <span class="tag source">${topic.source}</span>
+            ${topic.highYield ? `<span class="tag yield">${t('High-Yield Exam Topic', 'Exam Mein Zaroor Aata Hai')}</span>` : ''}
+          </div>
+          <h2 class="slide-title">${topic.title}</h2>
+          <div class="slide-quick-grid">
+            <div class="callout eli5 slide-callout">
+              <div class="callout-label">${t("ELI5 (Simple Idea)", "Asaan Bhasha (ELI5)")}</div>
+              <div>${topic.eli5 || ''}</div>
+            </div>
+            <div class="callout definition slide-callout">
+              <div class="callout-label">${t('Core Definition (Exam Ready)', 'Main Definition (Exam Ke Liye)')}</div>
+              <div>${topic.definition}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-tabs" role="tablist" aria-label="Slide sections">
+          <button class="slide-tab ${tab === 'concept' ? 'active' : ''}" data-slide-tab="concept">
+            <span class="slide-tab-key">1</span> ${t('Concept & Analogy', 'Concept aur Example')}
           </button>
-          <button class="pill-toggle" data-view="cheatsheets">Open Cheat Sheets</button>
+          <button class="slide-tab ${tab === 'tech' ? 'active' : ''}" data-slide-tab="tech">
+            <span class="slide-tab-key">2</span> ${t('Tech & Diagram', 'Technical + Diagram')}
+          </button>
+          <button class="slide-tab ${tab === 'memory' ? 'active' : ''}" data-slide-tab="memory">
+            <span class="slide-tab-key">3</span> ${t('Memory & Mistakes', 'Yaad Karne ki Trick')}
+          </button>
+          <button class="slide-tab ${tab === 'exam' ? 'active' : ''}" data-slide-tab="exam">
+            <span class="slide-tab-key">4</span> ${t('Exam (2/5/10M) & Check', 'Exam Answers + MCQ')}
+          </button>
+        </div>
+
+        <div class="slide-stage">
+          ${tabBody}
+        </div>
+
+        <div class="slide-footer">
+          <button class="btn" data-slide-nav="-1" ${idx === 0 ? 'disabled' : ''}>
+            &larr; ${t('Prev Slide', 'Pichla Slide')}
+          </button>
+          <span class="slide-kbd-hint hide-sm">${t('Keys: ← → slides · 1–4 tabs', 'Shortcuts: ← → slides · 1–4 tabs')}</span>
+          ${idx < maxIdx
+            ? `<button class="btn btn-primary" data-slide-nav="1">${t('Next Slide', 'Agla Slide')} &rarr;</button>`
+            : `<button class="btn btn-primary" data-view="${nextUnit.view}">${nextUnit.label}</button>`
+          }
+        </div>
+      </section>
+    `;
+  }
+
+  function renderUnit(rawUnit) {
+    const unit = getUnitContent(rawUnit);
+    const topics = state.highYieldOnly ? rawUnit.topics.filter((tp) => tp.highYield) : rawUnit.topics;
+    const nextUnit = unit.id === 'unit3'
+      ? { view: 'unit4', label: t('Next: Unit 4 - Virtualization & Cloud-Native →', 'Agla Unit: Unit 4 →') }
+      : unit.id === 'unit4'
+        ? { view: 'unit5', label: t('Next: Unit 5 - Storage, Security & Apps →', 'Agla Unit: Unit 5 →') }
+        : { view: 'mock-test', label: t('Practice: Subjective Mock Paper →', 'Practice: Mock Paper →') };
+
+    const bodyHtml = state.slideMode ? renderSlideDeck(unit, topics) : topics.map(renderTopic).join('');
+
+    return `
+      <header class="page-header ${state.slideMode ? 'slide-mode-header' : ''}">
+        <div class="unit-head-row">
+          <div>
+            <h1 class="page-title">${unit.number}: ${unit.title}</h1>
+            ${state.slideMode ? '' : `<p class="page-lead">${unit.overview}</p>`}
+          </div>
+        </div>
+        <div class="mode-toolbar">
+          <button class="pill-toggle ${state.slideMode ? 'active' : ''}" id="toggleSlideModeBtn">
+            ${state.slideMode ? t('Slide Mode: ON (1/Screen)', 'Slide Mode: ON (1 Topic/Screen)') : t('Slide Mode: OFF (Scroll All)', 'Slide Mode: OFF (Scroll All)')}
+          </button>
+          <button class="pill-toggle ${state.highYieldOnly ? 'active' : ''}" id="toggleHighYieldBtn">
+            ${state.highYieldOnly ? t('High-Yield Only', 'Sirf High-Yield') : t('Filter: High-Yield', 'Filter: High-Yield')}
+          </button>
+          <button class="pill-toggle" data-view="cheatsheets">${t('Cheat Sheets', 'Cheat Sheets')}</button>
         </div>
       </header>
-      ${topics.map(renderTopic).join('')}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
-        <button class="btn" data-view="home">&larr; Course Overview</button>
-        <button class="btn btn-primary" data-view="${nextUnit.view}">${nextUnit.label}</button>
-      </div>
+      ${bodyHtml}
+      ${state.slideMode ? '' : `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+          <button class="btn" data-view="home">&larr; Course Overview</button>
+          <button class="btn btn-primary" data-view="${nextUnit.view}">${nextUnit.label}</button>
+        </div>
+      `}
     `;
   }
 
@@ -806,9 +1019,67 @@
 
     const scrollBtn = e.target.closest('[data-scroll]');
     if (scrollBtn) {
-      const el = document.getElementById(scrollBtn.dataset.scroll);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      $('#sidebar').classList.remove('open');
+      const targetId = scrollBtn.dataset.scroll;
+      if (state.slideMode && (state.view === 'unit3' || state.view === 'unit4' || state.view === 'unit5')) {
+        const unitObj = D[state.view];
+        let list = state.highYieldOnly ? unitObj.topics.filter((tp) => tp.highYield) : unitObj.topics;
+        let idx = list.findIndex((tp) => tp.id === targetId);
+        if (idx === -1 && state.highYieldOnly) {
+          state.highYieldOnly = false;
+          idx = unitObj.topics.findIndex((tp) => tp.id === targetId);
+        }
+        if (idx >= 0) {
+          state.slideIdx[state.view] = idx;
+          renderSidebar();
+          renderMain();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      } else {
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      closeMobileSidebar();
+      return;
+    }
+
+    const slideGoBtn = e.target.closest('[data-slide-go]');
+    if (slideGoBtn) {
+      if (state.view === 'unit3' || state.view === 'unit4' || state.view === 'unit5') {
+        state.slideIdx[state.view] = Number(slideGoBtn.dataset.slideGo);
+        renderSidebar();
+        renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const slideNavBtn = e.target.closest('[data-slide-nav]');
+    if (slideNavBtn) {
+      if (state.view === 'unit3' || state.view === 'unit4' || state.view === 'unit5') {
+        const delta = Number(slideNavBtn.dataset.slideNav);
+        const unitObj = D[state.view];
+        const list = state.highYieldOnly ? unitObj.topics.filter((tp) => tp.highYield) : unitObj.topics;
+        const next = Math.max(0, Math.min((state.slideIdx[state.view] || 0) + delta, list.length - 1));
+        state.slideIdx[state.view] = next;
+        renderSidebar();
+        renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const slideTabBtn = e.target.closest('[data-slide-tab]');
+    if (slideTabBtn) {
+      state.slideTab = slideTabBtn.dataset.slideTab;
+      renderMain();
+      return;
+    }
+
+    if (e.target.closest('#toggleSlideModeBtn')) {
+      state.slideMode = !state.slideMode;
+      safeSet(STORAGE_KEYS.SLIDE_MODE, String(state.slideMode));
+      renderSidebar();
+      renderMain();
       return;
     }
 
@@ -1076,6 +1347,13 @@
     applyModes();
   });
 
+  $('#modeLangBtn')?.addEventListener('click', () => {
+    state.lang = state.lang === 'hinglish' ? 'en' : 'hinglish';
+    safeSet(STORAGE_KEYS.LANG, state.lang);
+    applyModes();
+    renderMain();
+  });
+
   $('#modeRevBtn').addEventListener('click', () => {
     state.quickRev = !state.quickRev;
     safeSet(STORAGE_KEYS.QUICK, String(state.quickRev));
@@ -1130,8 +1408,43 @@
       } else if (e.key === 'ArrowLeft') {
         $('#flashPrev')?.click();
       }
+    } else if (
+      state.slideMode &&
+      (state.view === 'unit3' || state.view === 'unit4' || state.view === 'unit5') &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+    ) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        $('[data-slide-nav="1"]')?.click();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        $('[data-slide-nav="-1"]')?.click();
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        const tabMap = { '1': 'concept', '2': 'tech', '3': 'memory', '4': 'exam' };
+        state.slideTab = tabMap[e.key];
+        renderMain();
+      }
     }
   });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', (e) => {
+    if (!e.target.closest('.slide-deck') || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!touchStartX || !e.target.closest('.slide-deck') || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = 0;
+    touchStartY = 0;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) $('[data-slide-nav="1"]')?.click();
+      else $('[data-slide-nav="-1"]')?.click();
+    }
+  }, { passive: true });
 
   window.addEventListener('scroll', () => {
     const doc = document.documentElement;
