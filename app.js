@@ -491,6 +491,16 @@
     `;
   }
 
+  function toSlideBullets(htmlText) {
+    if (!htmlText) return '';
+    const parts = htmlText
+      .split(/(?<=[.!?])\s+(?=[A-Z0-9<])/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length <= 1) return `<p class="prose-long">${htmlText}</p>`;
+    return `<ul class="slide-bullets">${parts.map((p) => `<li>${p}</li>`).join('')}</ul>`;
+  }
+
   function renderSlideDeck(unit, topics) {
     if (!topics.length) {
       return `<div class="slide-deck"><p class="prose-long">${t('No topics match this filter.', 'Is filter mein koi topic nahi hai.')}</p></div>`;
@@ -512,9 +522,12 @@
     let tabBody = '';
     if (tab === 'concept') {
       tabBody = `
-        <p class="prose-long">${topic.beginner}</p>
+        <div class="slide-points-box">
+          <div class="slide-section-label">${t('Key Points', 'Main Points')}</div>
+          ${toSlideBullets(topic.beginner)}
+        </div>
         <div class="callout analogy">
-          <div class="callout-label">${t('Real-World Analogy', 'Real-World Example / Analogy')}</div>
+          <div class="callout-label">${t('Real-World Analogy', 'Real-World Example')}</div>
           <div>${topic.analogy}</div>
         </div>
         ${topic.links && topic.links.length ? `
@@ -526,8 +539,12 @@
       `;
     } else if (tab === 'tech') {
       tabBody = `
-        <div class="slide-tech-body">${topic.technical}</div>
+        <div class="callout definition slide-callout">
+          <div class="callout-label">${t('Core Definition (Exam Ready)', 'Exam Definition')}</div>
+          <div>${topic.definition}</div>
+        </div>
         ${topic.diagramId ? renderDiagramBox(topic.diagramId) : ''}
+        <div class="slide-tech-body">${topic.technical}</div>
       `;
     } else if (tab === 'memory') {
       tabBody = `
@@ -602,20 +619,14 @@
         </div>
 
         <div class="slide-hero">
-          <div class="topic-tags" style="margin-bottom:0.35rem;">
+          <div class="topic-tags" style="margin-bottom:0.25rem;">
             <span class="tag source">${topic.source}</span>
             ${topic.highYield ? `<span class="tag yield">${t('High-Yield Exam Topic', 'Exam Mein Zaroor Aata Hai')}</span>` : ''}
           </div>
           <h2 class="slide-title">${topic.title}</h2>
-          <div class="slide-quick-grid">
-            <div class="callout eli5 slide-callout">
-              <div class="callout-label">${t("ELI5 (Simple Idea)", "Asaan Bhasha (ELI5)")}</div>
-              <div>${topic.eli5 || ''}</div>
-            </div>
-            <div class="callout definition slide-callout">
-              <div class="callout-label">${t('Core Definition (Exam Ready)', 'Main Definition (Exam Ke Liye)')}</div>
-              <div>${topic.definition}</div>
-            </div>
+          <div class="callout eli5 slide-callout">
+            <div class="callout-label">${t("Quick Idea (ELI5)", "Asaan Bhasha (ELI5)")}</div>
+            <div>${topic.eli5 || ''}</div>
           </div>
         </div>
 

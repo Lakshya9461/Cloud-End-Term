@@ -1604,6 +1604,33 @@ body.quick-rev .prose-long {
   margin: 0;
   font-size: 0.94rem;
 }
+.slide-points-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.75rem 1rem;
+}
+.slide-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+.slide-bullets {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.slide-bullets li::marker {
+  color: var(--accent);
+}
 .slide-stage .callout {
   margin: 0;
 }
