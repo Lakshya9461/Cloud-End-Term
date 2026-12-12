@@ -1106,6 +1106,11 @@
       state.slideMode = true;
       state.presentMode = true;
       safeSet(STORAGE_KEYS.SLIDE_MODE, 'true');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch { /* ignore */ }
       applyModes();
       renderSidebar();
       renderMain();
@@ -1115,6 +1120,11 @@
 
     if (e.target.closest('#exitPresentBtn')) {
       state.presentMode = false;
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch { /* ignore */ }
       applyModes();
       renderMain();
       return;
@@ -1552,6 +1562,14 @@
   }
 
   window.addEventListener('hashchange', syncFromHash);
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && state.presentMode) {
+      state.presentMode = false;
+      applyModes();
+      renderMain();
+    }
+  });
 
   /* ---------- Init ---------- */
   updateProgressUI();
