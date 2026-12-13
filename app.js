@@ -51,8 +51,6 @@
     slideIdx: { unit3: 0, unit4: 0, unit5: 0 },
     slideTab: 'concept', // 'concept' | 'tech' | 'memory' | 'exam'
     done: new Set(Array.isArray(safeJson(STORAGE_KEYS.DONE, [])) ? safeJson(STORAGE_KEYS.DONE, []) : []),
-    quizCorrect: 0,
-    quizTotal: 0,
     flashIdx: 0,
     flashUnit: 'ALL',
     flashFlipped: false,
@@ -538,13 +536,17 @@
         ` : ''}
       `;
     } else if (tab === 'tech') {
+      const detailsOpen = state.depth === 'detailed' ? 'open' : '';
       tabBody = `
         <div class="callout definition slide-callout">
           <div class="callout-label">${t('Core Definition (Exam Ready)', 'Exam Definition')}</div>
           <div>${topic.definition}</div>
         </div>
         ${topic.diagramId ? renderDiagramBox(topic.diagramId) : ''}
-        <div class="slide-tech-body">${topic.technical}</div>
+        <details class="tech-details" data-depth-toggle ${detailsOpen}>
+          <summary>${t('Technical Deep-Dive & Comparisons', 'Technical Deep-Dive aur Comparisons')}</summary>
+          <div class="tech-details-body slide-tech-body">${topic.technical}</div>
+        </details>
       `;
     } else if (tab === 'memory') {
       tabBody = `
@@ -1272,8 +1274,6 @@
         if (idx === mcq.correct) b.classList.add('correct');
         else if (idx === chosen) b.classList.add('wrong');
       });
-      state.quizTotal += 1;
-      if (chosen === mcq.correct) state.quizCorrect += 1;
       const fb = $('.quiz-feedback', card);
       fb.style.display = 'block';
       fb.innerHTML = `<strong>${chosen === mcq.correct ? 'Correct!' : 'Incorrect.'}</strong> ${mcq.explanation}`;
@@ -1396,8 +1396,6 @@
     if (e.target.closest('#resetProgressBtn')) {
       if (confirm('Reset all 24 completed topic marks and saved Subjective Mock Paper grades? This cannot be undone.')) {
         state.done.clear();
-        state.quizCorrect = 0;
-        state.quizTotal = 0;
         state.mockAnswers = {};
         state.subjSelfScore = {};
         safeSet(STORAGE_KEYS.MOCK_ANS, '{}');
